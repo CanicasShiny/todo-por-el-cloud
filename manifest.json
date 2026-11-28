@@ -1,0 +1,16 @@
+{
+  "name": "Todo por el Cloud TCG",
+  "short_name": "TodoPorElCloud",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#090512",
+  "theme_color": "#090512",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "cartas/001_CANICAS.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
