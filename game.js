@@ -1,5 +1,5 @@
 // Pega aquí tu URL de Firebase Realtime Database (0 €) para activar las salas online entre móviles:
-const FIREBASE_DB_URL = "https://todo-por-el-cloud-default-rtdb.europe-west1.firebasedatabase.app/";
+const FIREBASE_DB_URL = " https://todo-por-el-cloud-default-rtdb.europe-west1.firebasedatabase.app/";
 
 let catalogoCartas = [];
 let comandantes = [];
@@ -14,7 +14,7 @@ let filtroDeckActual = "TODOS";
 const online = {
   activo: false,
   codigoSala: "",
-  rol: null, // "host" (P1) o "guest" (P2)
+  rol: null,
   pollingId: null,
   ultimaVersion: 0
 };
@@ -40,8 +40,11 @@ function crearBando(lider, mazoCustom = null) {
     cementerio: [],
     habilidadLiderUsada: false,
     descuentoArtista: 0,
+    descuentoGlobal: 0,
+    bonusProximoDado: 0,
     bloqueoArtistasTurnos: 0,
     bloqueoGanarCloudTurnos: 0,
+    toqueDeQuedaTurnos: 0,
     sabotajeD20: false
   };
 }
@@ -69,6 +72,12 @@ function tirarDado(dadoStr) {
 function subirNivelDado(dadoStr) {
   const idx = DADOS_ORDEN.indexOf(dadoStr);
   if (idx !== -1 && idx < DADOS_ORDEN.length - 1) return DADOS_ORDEN[idx + 1];
+  return dadoStr;
+}
+
+function bajarNivelDado(dadoStr) {
+  const idx = DADOS_ORDEN.indexOf(dadoStr);
+  if (idx > 0) return DADOS_ORDEN[idx - 1];
   return dadoStr;
 }
 
@@ -178,8 +187,8 @@ function actualizarResumenMazoGuardado() {
   const tag = guardado ? "CUSTOM 20/20" : "AUTO";
   document.getElementById("contador-mazo-home").textContent = tag;
   document.getElementById("resumen-mazo-activo").textContent = guardado
-    ? `Comandante: ${liderSeleccionado.nombre} · Mazo guardado (20 cartas)`
-    : `Comandante: ${liderSeleccionado.nombre} · Mazo automático (20 cartas)`;
+    ? `Comandante: ${liderSeleccionado.nombre} (${liderSeleccionado.dado_combate}) · Mazo guardado`
+    : `Comandante: ${liderSeleccionado.nombre} (${liderSeleccionado.dado_combate}) · Mazo automático`;
 }
 
 function abrirDeckbuilder() {
@@ -400,7 +409,7 @@ function iniciarEscuchaSala() {
 }
 
 // ==========================================
-// MOTOR DE REGLAS Y COMBATE
+// MOTOR DE REGLAS Y COMBATE (90 CARTAS)
 // ==========================================
 function robarCarta(bando, nombreBando) {
   if (bando.mazo.length === 0) {
@@ -429,6 +438,10 @@ function girandoUnidad(unidad, bandoDueno, bandoOponente, nombreDueno, nombreOpo
 function modificarCloud(bando, cantidad, nombreBando) {
   if (cantidad > 0 && bando.bloqueoGanarCloudTurnos > 0) return 0;
   if (cantidad < 0) {
+    if (bando.mesa.some(u => u.nombre === "BÚNKER DEL RESERVADO")) {
+      logAccion(`🏰 Búnker del Reservado protege el Cloud de ${nombreBando}.`);
+      return 0;
+    }
     let dmg = Math.abs(cantidad);
     if (bando.mesa.some(u => u.nombre === "ABOGADO DE SELLO FANTASMA")) dmg = Math.floor(dmg / 2);
     if (bando.mesa.some(u => u.nombre === "PUERTA BLINDADA DE RESERVADO")) dmg = Math.max(0, dmg - 1);
@@ -438,6 +451,47 @@ function modificarCloud(bando, cantidad, nombreBando) {
     bando.cloud = Math.min(40, bando.cloud + cantidad);
     return cantidad;
   }
+}
+
+function destruirUnidadAliada(u) {
+  if (u.estampitaAbuela) {
+    u.estampitaAbuela = false;
+    logAccion(`🙏 Estampita de la Abuela salva a ${u.nombre} de ser destruido.`);
+    return;
+  }
+  if (u.nombre === "GATO CALLEJERO DEL REALEJO" && !u.vidaExtraUsada) {
+    u.vidaExtraUsada = true;
+    u.girada = true;
+    u.dadoActual = u.dado_combate;
+    u.bonusDado = 0;
+    u.granadaNegra = false;
+    logAccion(`🐈 Gato Callejero del Realejo gasta una vida y vuelve girado a tu mesa!`);
+    return;
+  }
+  estado.aliado.mesa = estado.aliado.mesa.filter(x => x.uid !== u.uid);
+  estado.aliado.cementerio.push(u);
+  if (u.nombre === "GUARDIA JURADO NOCTURNO") modificarCloud(estado.aliado, 2, "Tú");
+}
+
+function destruirUnidadRival(u) {
+  if (u.estampitaAbuela) {
+    u.estampitaAbuela = false;
+    logAccion(`🙏 Estampita de la Abuela salva a ${u.nombre} rival.`);
+    return;
+  }
+  if (u.nombre === "GATO CALLEJERO DEL REALEJO" && !u.vidaExtraUsada) {
+    u.vidaExtraUsada = true;
+    u.girada = true;
+    u.dadoActual = u.dado_combate;
+    u.bonusDado = 0;
+    u.granadaNegra = false;
+    logAccion(`🐈 Gato Callejero del Realejo rival vuelve girado a su mesa!`);
+    return;
+  }
+  estado.rival.mesa = estado.rival.mesa.filter(x => x.uid !== u.uid);
+  estado.rival.cementerio.push(u);
+  if (u.nombre === "GUARDIA JURADO NOCTURNO") modificarCloud(estado.rival, 2, "Rival");
+  if (u.nombre === "ESPECTRO DEL BOTELLÓN") modificarCloud(estado.aliado, -1, "Tú");
 }
 
 function iniciarPartidaIA() {
@@ -461,11 +515,12 @@ function iniciarPartidaIA() {
 
   document.getElementById("pantalla-inicio").classList.remove("activa");
   document.getElementById("pantalla-juego").classList.add("activa");
-  logAccion(`Duelo: ${liderSeleccionado.nombre} vs ${liderRival.nombre}`);
+  logAccion(`Duelo: ${liderSeleccionado.nombre} (${liderSeleccionado.dado_combate}) vs ${liderRival.nombre} (${liderRival.dado_combate})`);
   actualizarUI();
 }
 
 function maxIntentosTurno() {
+  if (estado.aliado.toqueDeQuedaTurnos > 0) return 1;
   return Math.min(estado.turno, 6);
 }
 
@@ -578,9 +633,16 @@ function intentarInvocar(carta) {
   if (estado.aliado.lider.nombre === "IKE" && (carta.tipo_clase.includes("Insider") || carta.tipo_clase.includes("Influencer"))) {
     costeObj = Math.max(1, costeObj - 2);
   }
+  if (carta.nombre === "PALOMA DEL PARQUE" && estado.aliado.mesa.some(u => u.tipo_clase.includes("Social"))) {
+    costeObj = Math.max(1, costeObj - 1);
+  }
   if (carta.tipo_clase.includes("Artista") && estado.aliado.descuentoArtista > 0) {
     costeObj = Math.max(1, costeObj - estado.aliado.descuentoArtista);
     estado.aliado.descuentoArtista = 0;
+  }
+  if (estado.aliado.descuentoGlobal > 0) {
+    costeObj = Math.max(1, costeObj - estado.aliado.descuentoGlobal);
+    estado.aliado.descuentoGlobal = 0;
   }
   if (carta.nombre === "RANDOM DEL BACKSTAGE" && estado.aliado.lider.nombre === "CANICAS") costeObj = 1;
 
@@ -588,6 +650,10 @@ function intentarInvocar(carta) {
   if (estado.aliado.sabotajeD20) {
     tirada = 1;
     estado.aliado.sabotajeD20 = false;
+  }
+  if (estado.aliado.bonusProximoDado > 0) {
+    tirada += estado.aliado.bonusProximoDado;
+    estado.aliado.bonusProximoDado = 0;
   }
   animarDado(`D20: ${tirada} / ${costeObj}`);
 
@@ -630,6 +696,12 @@ function crearUnidadEnMesa(carta) {
     sobreviveEmpate: carta.texto_efecto.includes("no es destruida") || carta.texto_efecto.includes("sobrevive"),
     robadaTemporal: false,
     noAtacaEsteTurno: false,
+    congeladoTurnos: 0,
+    dobleTiradaAtaque: false,
+    vidaExtraUsada: false,
+    estampitaAbuela: false,
+    granadaNegra: false,
+    cadenonOro: false,
     contrato360: false,
     maletinCache: false
   };
@@ -647,7 +719,43 @@ function ejecutarAlEntrarJugador(unidad) {
   }
   if (unidad.nombre === "FEITOSCARTEL") {
     const otros = estado.aliado.mesa.filter(u => u.uid !== unidad.uid && u.tipo_clase.includes("Artista")).length;
-    modificarCloud(estado.aliado, Math.max(4, otros), "Tú");
+    modificarCloud(estado.aliado, 4 + otros, "Tú");
+  }
+  if (unidad.nombre === "CARTERISTA DE LA COLA") {
+    robarCarta(estado.aliado, "Tú");
+    logAccion("🕵️ Carterista de la Cola roba 1 carta.");
+  }
+  if (unidad.nombre === "ORÁCULO DEL SACROMONTE") {
+    const n = estado.aliado.mesa.length;
+    for (let i = 0; i < n; i++) robarCarta(estado.aliado, "Tú");
+    logAccion(`🔮 Oráculo del Sacromonte roba ${n} cartas.`);
+  }
+  if (unidad.nombre === "EL CHATARRERO DE EQUIPOS" && estado.aliado.cementerio.length > 0) {
+    pedirSeleccion("Chatarrero: recupera 1 carta del cementerio a tu mano:", estado.aliado.cementerio, c => c.nombre, el => {
+      estado.aliado.cementerio = estado.aliado.cementerio.filter(x => x.uid !== el.uid);
+      estado.aliado.mano.push(el);
+      logAccion(`🛒 Chatarrero recupera ${el.nombre} a tu mano.`);
+    });
+  }
+  if (unidad.nombre === "EL CONSEGUIDOR" && estado.aliado.cloud >= 4 && estado.aliado.mazo.length > 0) {
+    pedirSeleccion("El Conseguidor: paga 4 Cloud y busca cualquier carta:", estado.aliado.mazo, c => `${c.nombre} (${c.coste_o_cloud})`, el => {
+      modificarCloud(estado.aliado, -4, "Tú");
+      estado.aliado.mazo = barajar(estado.aliado.mazo.filter(x => x.uid !== el.uid));
+      estado.aliado.mano.push(el);
+      logAccion(`🕶️ El Conseguidor te trae ${el.nombre} a la mano.`);
+    }, true);
+  }
+  if (unidad.nombre === "LA TARASCA DEL POLÍGONO") {
+    const validos = estado.rival.mesa.filter(u => u.costeNum <= 8);
+    if (validos.length > 0 && estado.aliado.mesa.length < 4) {
+      pedirSeleccion("La Tarasca: toma el control de un rival (coste <= 8) este turno:", validos, u => u.nombre, u => {
+        estado.rival.mesa = estado.rival.mesa.filter(x => x.uid !== u.uid);
+        u.girada = false;
+        u.robadaTemporal = true;
+        estado.aliado.mesa.push(u);
+        logAccion(`🐉 La Tarasca toma el control de ${u.nombre} este turno.`);
+      });
+    }
   }
   if (unidad.nombre === "FEAT DE ÚLTIMA HORA") {
     const otros = estado.aliado.mesa.filter(u => u.uid !== unidad.uid && !u.girada && u.tipo_clase.includes("Artista"));
@@ -656,6 +764,14 @@ function ejecutarAlEntrarJugador(unidad) {
         girandoUnidad(el, estado.aliado, estado.rival, "Tú", "Rival");
         unidad.girada = false;
       }, true);
+    }
+  }
+  if (unidad.nombre === "ESTILISTA PIKETOSO") {
+    const objetivos = estado.aliado.mesa.filter(u => u.uid !== unidad.uid && (u.tipo_clase.includes("Artista") || u.tipo_clase.includes("Influencer")));
+    if (objetivos.length > 0) {
+      pedirSeleccion("Estilista: protege a un Artista/Influencer contra empates:", objetivos, u => u.nombre, el => {
+        el.sobreviveEmpate = true;
+      });
     }
   }
   if (unidad.nombre === "MÁNAGER DE GIRA") buscarEnMazoJugador(c => c.costeNum >= 12, "Mánager: elige carta coste 12+:");
@@ -695,34 +811,110 @@ function ejecutarEquipoJugador(equipo) {
     if (equipo.nombre === "CHÁNDAL DE TERCIOPELO VINTAGE") u.bonusDado += 1;
     if (equipo.nombre === "ACREDITACIÓN ALL-ACCESS") u.ignoraBloqueadores = true;
     if (equipo.nombre === "MALETÍN DE CACHÉ EN NEGRO") u.maletinCache = true;
+    if (equipo.nombre === "ESTAMPITA DE LA ABUELA") u.estampitaAbuela = true;
+    if (equipo.nombre === "LA GRANADA NEGRA") { u.granadaNegra = true; u.bonusDado += 2; }
+    if (equipo.nombre === "MOTO TRUCADA") { u.girada = false; u.bonusDado += 1; }
+    if (equipo.nombre === "CADENÓN DE ORO FALSO") { u.cadenonOro = true; u.bonusDado += 1; }
+    if (equipo.nombre === "EL MICRO DEL PATRÓN") { u.dadoActual = "D20"; u.vinculoVital = true; }
+    logAccion(`⚡ ${equipo.nombre} equipado a ${u.nombre}.`);
   });
 }
 
 function ejecutarEventoJugador(carta) {
-  if (carta.nombre === "COMPRA DE BOTS DE SPOTIFY") {
-    modificarCloud(estado.aliado, 5, "Tú");
-    estado.aliado.bloqueoGanarCloudTurnos = 1;
-  } else if (carta.nombre === "SOLD OUT EN SALA PEQUEÑA") {
-    const n = estado.aliado.mesa.filter(u => u.tipo_clase.includes("Artista") || u.tipo_clase.includes("Social")).length;
-    modificarCloud(estado.aliado, n * 2, "Tú");
-  } else if (carta.nombre === "EMBARGO DE TAQUILLA") {
-    modificarCloud(estado.rival, -estado.rival.mesa.length, "Rival");
-  } else if (carta.nombre === "AFTER EN EL PARKING") {
-    estado.aliado.mesa.forEach(u => { u.girada = false; u.noAtacaEsteTurno = true; });
-  } else if (carta.nombre === "CLÁUSULA DE EXCLUSIVIDAD") {
-    estado.rival.bloqueoArtistasTurnos = 1;
-  } else {
-    robarCarta(estado.aliado, "Tú");
+  switch (carta.nombre) {
+    case "CALADA DE LA SUERTE":
+      estado.aliado.bonusProximoDado += 2;
+      logAccion("🍀 Calada de la Suerte: +2 a tu próxima tirada de dado este turno.");
+      break;
+    case "CHANCHULLO RÁPIDO":
+      estado.aliado.descuentoGlobal += 4;
+      logAccion("🤝 Chanchullo Rápido: próxima invocación cuesta -4 en D20.");
+      break;
+    case "REDADA SORPRESA":
+      if (estado.rival.mesa.length > 0) {
+        pedirSeleccion("Redada Sorpresa: elige rival para congelar su próximo turno:", estado.rival.mesa, u => u.nombre, u => {
+          girandoUnidad(u, estado.rival, estado.aliado, "Rival", "Tú");
+          u.congeladoTurnos = 1;
+          logAccion(`🚓 Redada Sorpresa deja inmovilizado a ${u.nombre}.`);
+        });
+      }
+      break;
+    case "LLUVIA DE ADOQUINES": {
+      const t = tirarDado("D12");
+      animarDado(`D12: ${t}`);
+      if (t >= 6 && estado.rival.mesa.length > 0) {
+        pedirSeleccion(`Lluvia de Adoquines (${t}): destruye un personaje rival:`, estado.rival.mesa, u => u.nombre, u => {
+          destruirUnidadRival(u);
+          logAccion(`🪨 Lluvia de Adoquines destruye a ${u.nombre}!`);
+        });
+      } else {
+        modificarCloud(estado.rival, -3, "Rival");
+        logAccion(`🪨 Lluvia de Adoquines (${t}) quita 3 de Cloud al rival.`);
+      }
+      break;
+    }
+    case "ESTADO DE GRACIA":
+      if (estado.aliado.mesa.length > 0) {
+        pedirSeleccion("Estado de Gracia: elige aliado con doble tirada este turno:", estado.aliado.mesa, u => u.nombre, u => {
+          u.dobleTiradaAtaque = true;
+          logAccion(`✨ ${u.nombre} entra en Estado de Gracia este turno.`);
+        });
+      }
+      break;
+    case "PROCESIÓN DE LAS ÁNIMAS": {
+      const rec = estado.aliado.cementerio.splice(0, 5);
+      estado.aliado.mazo = barajar([...estado.aliado.mazo, ...rec]);
+      robarCarta(estado.aliado, "Tú");
+      logAccion(`🕯️ Procesión de las Ánimas baraja ${rec.length} cartas al mazo y roba 1.`);
+      break;
+    }
+    case "TOQUE DE QUEDA":
+      estado.rival.toqueDeQuedaTurnos = 1;
+      logAccion("🚨 Toque de Queda: el rival solo podrá intentar 1 invocación en su próximo turno.");
+      break;
+    case "COMPRA DE BOTS DE SPOTIFY":
+      modificarCloud(estado.aliado, 5, "Tú");
+      estado.aliado.bloqueoGanarCloudTurnos = 1;
+      break;
+    case "SOLD OUT EN SALA PEQUEÑA": {
+      const n = estado.aliado.mesa.filter(u => u.tipo_clase.includes("Artista") || u.tipo_clase.includes("Social")).length;
+      modificarCloud(estado.aliado, n * 2, "Tú");
+      break;
+    }
+    case "EMBARGO DE TAQUILLA":
+      modificarCloud(estado.rival, -estado.rival.mesa.length, "Rival");
+      break;
+    case "AFTER EN EL PARKING":
+      estado.aliado.mesa.forEach(u => { u.girada = false; u.noAtacaEsteTurno = true; });
+      break;
+    case "CLÁUSULA DE EXCLUSIVIDAD":
+      estado.rival.bloqueoArtistasTurnos = 1;
+      break;
+    default:
+      robarCarta(estado.aliado, "Tú");
+      break;
   }
 }
 
 function tieneHabilidadGirar(u) {
-  return ["TÉCNICO DE BOLO", "DJ DE LIVETIKTOK", "BOOKER DE SALA", "PRODUCTOR DE HABITACIÓN", "BEATMAKER EN LA SOMBRA", "FILMMAKER DE VIDEOCLIPS"].includes(u.nombre);
+  return [
+    "TÉCNICO DE BOLO",
+    "DJ DE LIVETIKTOK",
+    "BOOKER DE SALA",
+    "PRODUCTOR DE HABITACIÓN",
+    "BEATMAKER EN LA SOMBRA",
+    "FILMMAKER DE VIDEOCLIPS",
+    "CAMELLO DE BEATS",
+    "GITANA DE LA SUERTE",
+    "CANTAOR DE FUEGO",
+    "VIGÍA DE LA AZOTEA"
+  ].includes(u.nombre);
 }
 
 function activarHabilidadGirar(u) {
   if (u.girada || !estado.esTurnoJugador) return;
   girandoUnidad(u, estado.aliado, estado.rival, "Tú", "Rival");
+
   if (u.nombre === "TÉCNICO DE BOLO") {
     const arts = estado.aliado.mesa.filter(x => x.tipo_clase.includes("Artista"));
     if (arts.length > 0) {
@@ -730,6 +922,29 @@ function activarHabilidadGirar(u) {
         el.dadoActual = subirNivelDado(el.dadoActual);
       });
     }
+  } else if (u.nombre === "CAMELLO DE BEATS") {
+    estado.aliado.descuentoGlobal += 2;
+    logAccion("🎧 Camello de Beats: próxima carta cuesta -2 en D20.");
+  } else if (u.nombre === "GITANA DE LA SUERTE") {
+    robarCarta(estado.aliado, "Tú");
+    if (estado.aliado.mano.length > 0) {
+      pedirSeleccion("Gitana de la Suerte: elige 1 carta de tu mano para descartar:", estado.aliado.mano, c => c.nombre, c => {
+        estado.aliado.mano = estado.aliado.mano.filter(x => x.uid !== c.uid);
+        estado.aliado.cementerio.push(c);
+      });
+    }
+  } else if (u.nombre === "CANTAOR DE FUEGO") {
+    const otros = estado.aliado.mesa.filter(x => x.uid !== u.uid);
+    if (otros.length > 0) {
+      pedirSeleccion("Cantaor de Fuego: da +2 al dado este turno a:", otros, x => x.nombre, el => {
+        el.bonusDado += 2;
+      });
+    }
+  } else if (u.nombre === "VIGÍA DE LA AZOTEA" && estado.rival.mesa.length > 0) {
+    pedirSeleccion("Vigía de la Azotea: baja 1 nivel el dado de:", estado.rival.mesa, x => `${x.nombre} (${x.dadoActual})`, el => {
+      el.dadoTempAnterior = el.dadoActual;
+      el.dadoActual = bajarNivelDado(el.dadoActual);
+    });
   } else if (u.nombre === "BOOKER DE SALA") {
     buscarEnMazoJugador(c => c.tipo_clase.includes("Artista"), "Booker: elige Artista:");
   } else if (u.nombre === "BEATMAKER EN LA SOMBRA") {
@@ -755,6 +970,12 @@ function seleccionarAtacante(u) {
 function atacarObjetivo(objetivoUnidad = null) {
   const atk = estado.atacanteSeleccionado;
   if (!atk || !estado.esTurnoJugador) return;
+
+  if (objetivoUnidad && objetivoUnidad.nombre === "EL LILLAS" && estado.rival.mesa.some(u => u.nombre === "EL BULAS")) {
+    logAccion("🚫 El Lillas es intocable mientras El Bulas esté en mesa.");
+    return;
+  }
+
   const obligatorios = estado.rival.mesa.filter(u => !u.girada && (u.bloqueadorObligatorio || u.esDefensor));
   if (!objetivoUnidad && obligatorios.length > 0 && !atk.ignoraBloqueadores) {
     logAccion(`🛡️ Derrota primero a ${obligatorios[0].nombre}!`);
@@ -764,9 +985,14 @@ function atacarObjetivo(objetivoUnidad = null) {
   girandoUnidad(atk, estado.aliado, estado.rival, "Tú", "Rival");
   estado.atacanteSeleccionado = null;
 
-  let tiroAtk = tirarDado(atk.dadoActual) + atk.bonusDado;
-  if (!objetivoUnidad && estado.aliado.lider.nombre === "IKE" && (atk.tipo_clase.includes("Insider") || atk.tipo_clase.includes("Influencer"))) {
-    tiroAtk = Math.max(tiroAtk, tirarDado(atk.dadoActual) + atk.bonusDado);
+  let bonusSinergia = atk.bonusDado;
+  if (atk.nombre === "CHAVAL DEL BLOQUE" && estado.aliado.mesa.some(u => u.uid !== atk.uid && (u.tipo_clase.includes("Social") || u.tipo_clase.includes("Artista")))) bonusSinergia += 2;
+  if (atk.nombre === "EL BULAS" && estado.aliado.mesa.some(u => u.nombre === "EL LILLAS")) bonusSinergia += 2;
+  if (estado.aliado.bonusProximoDado > 0) { bonusSinergia += estado.aliado.bonusProximoDado; estado.aliado.bonusProximoDado = 0; }
+
+  let tiroAtk = tirarDado(atk.dadoActual) + bonusSinergia;
+  if (atk.dobleTiradaAtaque || (!objetivoUnidad && estado.aliado.lider.nombre === "IKE" && (atk.tipo_clase.includes("Insider") || atk.tipo_clase.includes("Influencer")))) {
+    tiroAtk = Math.max(tiroAtk, tirarDado(atk.dadoActual) + bonusSinergia);
   }
 
   if (!objetivoUnidad) {
@@ -785,23 +1011,17 @@ function atacarObjetivo(objetivoUnidad = null) {
     const tiroDef = tirarDado(objetivoUnidad.dadoActual) + objetivoUnidad.bonusDado;
     animarDado(`${tiroAtk} vs ${tiroDef}`);
     if (tiroAtk > tiroDef) {
-      estado.rival.mesa = estado.rival.mesa.filter(x => x.uid !== objetivoUnidad.uid);
-      estado.rival.cementerio.push(objetivoUnidad);
+      destruirUnidadRival(objetivoUnidad);
       if (atk.maletinCache) modificarCloud(estado.aliado, 3, "Tú");
+      if (atk.cadenonOro) robarCarta(estado.aliado, "Tú");
       logAccion(`💀 ${atk.nombre} destruye a ${objetivoUnidad.nombre}!`);
     } else if (tiroAtk < tiroDef) {
-      estado.aliado.mesa = estado.aliado.mesa.filter(x => x.uid !== atk.uid);
-      estado.aliado.cementerio.push(atk);
+      destruirUnidadAliada(atk);
+      if (objetivoUnidad.nombre === "REY DEL VERTEDERO") destruirUnidadAliada(atk);
       logAccion(`💥 ${objetivoUnidad.nombre} destruye a ${atk.nombre}.`);
     } else {
-      if (!objetivoUnidad.sobreviveEmpate) {
-        estado.rival.mesa = estado.rival.mesa.filter(x => x.uid !== objetivoUnidad.uid);
-        estado.rival.cementerio.push(objetivoUnidad);
-      }
-      if (!atk.sobreviveEmpate) {
-        estado.aliado.mesa = estado.aliado.mesa.filter(x => x.uid !== atk.uid);
-        estado.aliado.cementerio.push(atk);
-      }
+      if (!objetivoUnidad.sobreviveEmpate) destruirUnidadRival(objetivoUnidad);
+      if (!atk.sobreviveEmpate) destruirUnidadAliada(atk);
       logAccion(`⚔️ Empate (${tiroAtk}).`);
     }
   }
@@ -815,27 +1035,57 @@ function pasarTurno() {
   if (!estado.esTurnoJugador) return;
   estado.esTurnoJugador = false;
   estado.atacanteSeleccionado = null;
-  estado.aliado.mesa.forEach(u => { u.bonusDado = 0; });
+  estado.aliado.bonusProximoDado = 0;
+
+  if (estado.aliado.mesa.some(u => u.granadaNegra)) {
+    modificarCloud(estado.aliado, -1, "Tú");
+  }
+
+  estado.aliado.mesa.filter(u => u.robadaTemporal).forEach(u => {
+    u.robadaTemporal = false;
+    estado.aliado.mesa = estado.aliado.mesa.filter(x => x.uid !== u.uid);
+    if (estado.rival.mesa.length < 4) estado.rival.mesa.push(u);
+  });
+
+  estado.aliado.mesa.forEach(u => {
+    u.bonusDado = u.granadaNegra ? 2 : 0;
+    u.dobleTiradaAtaque = false;
+    if (u.dadoTempAnterior) {
+      u.dadoActual = u.dadoTempAnterior;
+      delete u.dadoTempAnterior;
+    }
+  });
+  estado.rival.mesa.forEach(u => {
+    if (u.dadoTempAnterior) {
+      u.dadoActual = u.dadoTempAnterior;
+      delete u.dadoTempAnterior;
+    }
+  });
 
   if (online.activo) {
-    // En modo online, preparamos el inicio de turno del rival y enviamos a Firebase
     if (online.rol === "guest") estado.turno++;
-    estado.rival.mesa.forEach(u => { u.girada = false; u.noAtacaEsteTurno = false; });
+    estado.rival.mesa.forEach(u => {
+      if (u.congeladoTurnos > 0) { u.congeladoTurnos--; }
+      else { u.girada = false; u.noAtacaEsteTurno = false; }
+    });
     estado.rival.habilidadLiderUsada = false;
     robarCarta(estado.rival, "Rival");
     logAccion(`Turno pasado al rival (Sala ${online.codigoSala})`);
     actualizarUI();
-    const siguienteRol = online.rol === "host" ? "guest" : "host";
-    sincronizarSalaOnline(siguienteRol);
+    sincronizarSalaOnline(online.rol === "host" ? "guest" : "host");
     return;
   }
 
-  // Modo 1v1 vs IA
   actualizarUI();
   setTimeout(() => {
-    estado.rival.mesa.forEach(u => { u.girada = false; u.noAtacaEsteTurno = false; });
+    estado.rival.mesa.forEach(u => {
+      if (u.congeladoTurnos > 0) { u.congeladoTurnos--; }
+      else { u.girada = false; u.noAtacaEsteTurno = false; }
+    });
     robarCarta(estado.rival, "Rival");
-    const maxInt = maxIntentosTurno();
+    const maxInt = estado.rival.toqueDeQuedaTurnos > 0 ? 1 : maxIntentosTurno();
+    estado.rival.toqueDeQuedaTurnos = 0;
+
     for (let i = 0; i < maxInt; i++) {
       if (estado.rival.mano.length === 0) break;
       const c = estado.rival.mano.shift();
@@ -858,7 +1108,11 @@ function pasarTurno() {
     estado.esTurnoJugador = true;
     estado.intentosUsados = 0;
     estado.aliado.habilidadLiderUsada = false;
-    estado.aliado.mesa.forEach(u => { u.girada = false; u.noAtacaEsteTurno = false; });
+    estado.aliado.toqueDeQuedaTurnos = Math.max(0, estado.aliado.toqueDeQuedaTurnos - 1);
+    estado.aliado.mesa.forEach(u => {
+      if (u.congeladoTurnos > 0) { u.congeladoTurnos--; }
+      else { u.girada = false; u.noAtacaEsteTurno = false; }
+    });
     robarCarta(estado.aliado, "Tú");
     actualizarUI();
     logAccion(`Turno ${estado.turno} · Tu turno.`);
@@ -968,7 +1222,6 @@ window.seleccionarAtacantePorUid = uid => { const u = estado.aliado.mesa.find(x 
 window.activarGirarPorUid = uid => { const u = estado.aliado.mesa.find(x => x.uid === uid); if (u) activarHabilidadGirar(u); };
 window.cerrarModal = () => document.getElementById("modal-carta").classList.add("oculto");
 
-// Eventos UI
 document.getElementById("btn-iniciar-ia").onclick = iniciarPartidaIA;
 document.getElementById("btn-abrir-deckbuilder").onclick = abrirDeckbuilder;
 document.getElementById("btn-crear-sala").onclick = crearSalaOnline;
@@ -983,7 +1236,6 @@ document.getElementById("rival-lider-box").onclick = () => {
 };
 document.getElementById("aliado-lider-box").onclick = () => abrirInspector(estado.aliado.lider);
 
-// Eventos Deckbuilder
 document.querySelectorAll(".filtro-btn").forEach(btn => {
   btn.onclick = () => {
     document.querySelectorAll(".filtro-btn").forEach(b => b.classList.remove("activo"));
