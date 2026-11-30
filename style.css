@@ -43,7 +43,156 @@ html, body {
 }
 
 /* =========================================
-   PANTALLA INICIO (SELECTOR COMANDANTE)
+   ANIMACIONES DE COMBATE Y FEEDBACK
+   ========================================= */
+@keyframes sacudida {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-6px, 3px); }
+  40% { transform: translate(6px, -3px); }
+  60% { transform: translate(-4px, -2px); }
+  80% { transform: translate(4px, 2px); }
+}
+
+.tablero-shake {
+  animation: sacudida 0.35s ease-in-out;
+}
+
+@keyframes flotarCloud {
+  0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+  50% { opacity: 1; transform: translate(-50%, -22px) scale(1.15); }
+  100% { opacity: 0; transform: translate(-50%, -42px) scale(1); }
+}
+
+.float-cloud {
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  font-weight: 900;
+  font-size: 1.05rem;
+  pointer-events: none;
+  z-index: 60;
+  text-shadow: 0 2px 6px #000;
+  animation: flotarCloud 1.2s ease-out forwards;
+  white-space: nowrap;
+}
+
+.float-cloud.pos { color: #00ff9d; }
+.float-cloud.neg { color: #ff2a6d; }
+
+@keyframes pulsoObjetivo {
+  0%, 100% { box-shadow: 0 0 8px var(--hot-magenta); transform: scale(1); }
+  50% { box-shadow: 0 0 20px var(--acid-yellow); transform: scale(1.04); }
+}
+
+.objetivo-atacable {
+  border-color: var(--acid-yellow) !important;
+  animation: pulsoObjetivo 0.9s infinite;
+}
+
+@keyframes entrarCarta {
+  0% { opacity: 0; transform: scale(1.35) translateY(15px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.carta-recien-entrada {
+  animation: entrarCarta 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* =========================================
+   OVERLAY DE CHOQUE DE DADOS (CENTRO)
+   ========================================= */
+#overlay-choque {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 3, 10, 0.78);
+  backdrop-filter: blur(3px);
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  pointer-events: none;
+}
+
+.choque-box {
+  background: linear-gradient(145deg, #170f2b, #0c0717);
+  border: 2px solid var(--acid-yellow);
+  border-radius: 16px;
+  padding: 18px 22px;
+  width: 100%;
+  max-width: 340px;
+  text-align: center;
+  box-shadow: 0 0 35px rgba(235, 255, 0, 0.35);
+  animation: entrarCarta 0.22s ease-out;
+}
+
+.choque-titulo {
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: var(--electric-cyan);
+  margin-bottom: 10px;
+}
+
+.choque-vs {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  margin: 8px 0 12px;
+}
+
+.choque-lado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.choque-lado small {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.choque-num {
+  font-size: 2.3rem;
+  font-weight: 900;
+  color: #fff;
+  background: #221640;
+  border: 2px solid var(--electric-cyan);
+  border-radius: 12px;
+  min-width: 72px;
+  padding: 6px 10px;
+}
+
+.choque-num.gana {
+  border-color: #00ff9d;
+  color: #00ff9d;
+  box-shadow: 0 0 18px rgba(0, 255, 157, 0.45);
+}
+
+.choque-num.pierde {
+  border-color: #ff2a6d;
+  color: #ff2a6d;
+}
+
+.choque-x {
+  font-weight: 900;
+  font-size: 1.1rem;
+  color: var(--acid-yellow);
+}
+
+.choque-res {
+  font-size: 0.92rem;
+  font-weight: 900;
+  color: var(--acid-yellow);
+  background: rgba(235, 255, 0, 0.1);
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+
+/* =========================================
+   PANTALLA INICIO
    ========================================= */
 #pantalla-inicio {
   padding: 14px;
@@ -66,7 +215,7 @@ html, body {
 }
 
 .header-inicio p {
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   color: var(--electric-cyan);
 }
 
@@ -143,7 +292,7 @@ html, body {
 }
 
 /* =========================================
-   BOTONES GENERALES
+   BOTONES
    ========================================= */
 .btn-neon {
   background: linear-gradient(90deg, var(--hot-magenta), #b30059);
@@ -187,26 +336,25 @@ html, body {
 }
 
 /* =========================================
-   TABLERO DE JUEGO (MOBILE FIRST)
+   TABLERO DE JUEGO
    ========================================= */
 #pantalla-juego {
   justify-content: space-between;
   background: radial-gradient(circle at center, #140d26 0%, #05040a 100%);
 }
 
-/* Barra superior Rival */
 .zona-lider-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 6px 10px;
-  background: rgba(17, 12, 29, 0.95);
-  border-bottom: 1px solid rgba(255, 0, 127, 0.3);
+  background: rgba(17, 12, 29, 0.96);
+  border-bottom: 1px solid rgba(255, 0, 127, 0.35);
   min-height: 58px;
 }
 
 .zona-lider-bar.aliado {
-  border-top: 1px solid rgba(0, 240, 255, 0.3);
+  border-top: 1px solid rgba(0, 240, 255, 0.35);
   border-bottom: none;
 }
 
@@ -215,6 +363,8 @@ html, body {
   align-items: center;
   gap: 8px;
   cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 8px;
 }
 
 .lider-avatar {
@@ -243,7 +393,7 @@ html, body {
 .lider-datos span {
   font-size: 0.75rem;
   color: var(--acid-yellow);
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .cloud-badge {
@@ -252,7 +402,7 @@ html, body {
   border-radius: 10px;
   padding: 4px 10px;
   text-align: center;
-  min-width: 66px;
+  min-width: 68px;
 }
 
 .rival .cloud-badge {
@@ -261,21 +411,21 @@ html, body {
 
 .cloud-badge small {
   display: block;
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   color: var(--text-muted);
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .cloud-badge span {
-  font-size: 1.15rem;
+  font-size: 1.18rem;
   font-weight: 900;
   color: var(--acid-yellow);
 }
 
 .contadores-pila {
   display: flex;
-  gap: 6px;
-  font-size: 0.72rem;
+  gap: 5px;
+  font-size: 0.68rem;
   color: var(--text-muted);
 }
 
@@ -286,22 +436,21 @@ html, body {
   text-align: center;
 }
 
-/* Barra central de estado y dado */
 .barra-central-turno {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 4px 10px;
+  padding: 4px 8px;
   background: #0c0817;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  gap: 6px;
+  gap: 4px;
 }
 
 .info-turno-txt {
   display: flex;
   flex-direction: column;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
 }
 
 #indicador-turno {
@@ -317,32 +466,27 @@ html, body {
   background: #1a1230;
   border: 1px solid var(--acid-yellow);
   color: var(--acid-yellow);
-  padding: 4px 10px;
+  padding: 4px 8px;
   border-radius: 8px;
   font-weight: 900;
-  font-size: 0.82rem;
-  min-width: 82px;
+  font-size: 0.78rem;
   text-align: center;
-}
-
-#visor-dado.girando {
-  transform: scale(1.1);
-  border-color: var(--hot-magenta);
 }
 
 #log-banner {
-  background: rgba(0, 240, 255, 0.08);
+  background: rgba(0, 240, 255, 0.1);
   color: var(--text-main);
   font-size: 0.76rem;
+  font-weight: 600;
   text-align: center;
-  padding: 4px 8px;
+  padding: 5px 8px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 /* =========================================
-   ZONAS DE MESA (CARTAS GRANDES EN 4 SLOTS)
+   ZONAS DE MESA Y ESTADOS DE CARTA
    ========================================= */
 .zona-mesa {
   flex: 1;
@@ -358,19 +502,19 @@ html, body {
 .slot-carta {
   position: relative;
   width: 100%;
-  max-width: 96px;
+  max-width: 98px;
   aspect-ratio: 5 / 7;
   background: var(--bg-card);
-  border: 2px solid rgba(0, 240, 255, 0.45);
+  border: 2px solid rgba(0, 240, 255, 0.5);
   border-radius: 8px;
   overflow: hidden;
   cursor: pointer;
   transition: transform 0.2s, box-shadow 0.2s;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65);
 }
 
 #rival-mesa .slot-carta {
-  border-color: rgba(255, 0, 127, 0.5);
+  border-color: rgba(255, 0, 127, 0.55);
 }
 
 .slot-carta img {
@@ -381,22 +525,39 @@ html, body {
 }
 
 .slot-carta.girada {
-  transform: rotate(90deg) scale(0.84);
-  opacity: 0.72;
-  filter: grayscale(0.35);
+  transform: rotate(90deg) scale(0.82);
+  opacity: 0.68;
+  filter: grayscale(0.4);
+}
+
+.slot-carta.lista-accion {
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.55);
 }
 
 .slot-carta.atacante-sel {
   border-color: var(--acid-yellow);
-  box-shadow: 0 0 16px var(--acid-yellow);
-  transform: translateY(-4px) scale(1.04);
+  box-shadow: 0 0 18px var(--acid-yellow);
+  transform: translateY(-4px) scale(1.05);
+}
+
+.slot-estados {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  font-size: 0.68rem;
+  background: rgba(7, 5, 12, 0.75);
+  border-radius: 4px;
+  padding: 1px 3px;
 }
 
 .slot-badge {
   position: absolute;
   bottom: 3px;
   right: 3px;
-  background: rgba(7, 5, 12, 0.92);
+  background: rgba(7, 5, 12, 0.94);
   color: var(--acid-yellow);
   border: 1px solid var(--acid-yellow);
   font-size: 0.7rem;
@@ -406,7 +567,7 @@ html, body {
 }
 
 /* =========================================
-   MANO DEL JUGADOR (CARRUSEL GRANDE TÁCTIL)
+   MANO DEL JUGADOR
    ========================================= */
 #aliado-mano {
   display: flex;
@@ -417,17 +578,8 @@ html, body {
   min-height: 158px;
   overflow-x: auto;
   overflow-y: hidden;
-  background: linear-gradient(0deg, #05030a 0%, rgba(17, 12, 29, 0.9) 100%);
+  background: linear-gradient(0deg, #05030a 0%, rgba(17, 12, 29, 0.92) 100%);
   scroll-snap-type: x proximity;
-}
-
-#aliado-mano::-webkit-scrollbar {
-  height: 4px;
-}
-
-#aliado-mano::-webkit-scrollbar-thumb {
-  background: var(--electric-cyan);
-  border-radius: 4px;
 }
 
 .carta-mano {
@@ -436,13 +588,18 @@ html, body {
   aspect-ratio: 5 / 7;
   flex-shrink: 0;
   background: var(--bg-card);
-  border: 2px solid var(--electric-cyan);
+  border: 2px solid rgba(255, 255, 255, 0.25);
   border-radius: 9px;
   overflow: hidden;
   cursor: pointer;
   scroll-snap-align: start;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75);
-  transition: transform 0.15s;
+  transition: transform 0.15s, border-color 0.15s;
+}
+
+.carta-mano.jugable {
+  border-color: var(--electric-cyan);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
 }
 
 .carta-mano:active {
@@ -460,7 +617,7 @@ html, body {
   position: absolute;
   top: 4px;
   left: 4px;
-  background: rgba(7, 5, 12, 0.92);
+  background: rgba(7, 5, 12, 0.94);
   color: var(--acid-yellow);
   border: 1px solid var(--acid-yellow);
   font-size: 0.75rem;
@@ -474,7 +631,7 @@ html, body {
   bottom: 0;
   left: 0;
   right: 0;
-  background: linear-gradient(0deg, rgba(5, 4, 10, 0.95) 65%, transparent 100%);
+  background: linear-gradient(0deg, rgba(5, 4, 10, 0.96) 65%, transparent 100%);
   padding: 10px 4px 3px;
   display: flex;
   justify-content: space-between;
@@ -496,9 +653,9 @@ html, body {
 }
 
 /* =========================================
-   MODAL INSPECTOR DE CARTA (ALTA NITIDEZ)
+   MODALES (INSPECTOR E HISTORIAL/REGLAS)
    ========================================= */
-#modal-carta {
+#modal-carta, #modal-info {
   position: fixed;
   inset: 0;
   background: rgba(4, 3, 9, 0.92);
@@ -512,8 +669,8 @@ html, body {
 }
 
 #modal-img {
-  max-height: 58dvh;
-  max-width: 86vw;
+  max-height: 55dvh;
+  max-width: 85vw;
   aspect-ratio: 5 / 7;
   object-fit: contain;
   border-radius: 14px;
@@ -550,8 +707,37 @@ html, body {
   font-weight: 700;
 }
 
+.modal-info-card {
+  background: var(--bg-panel);
+  border: 2px solid var(--electric-cyan);
+  border-radius: 14px;
+  padding: 16px;
+  width: 100%;
+  max-width: 400px;
+  max-height: 80dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-info-scroll {
+  overflow-y: auto;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--text-main);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.log-linea {
+  background: rgba(255, 255, 255, 0.04);
+  padding: 6px 8px;
+  border-radius: 6px;
+  border-left: 3px solid var(--electric-cyan);
+}
+
 /* =========================================
-   DECKBUILDER EN MÓVIL (2 COLUMNAS GRANDES)
+   DECKBUILDER
    ========================================= */
 #pantalla-deckbuilder {
   padding: 10px;
