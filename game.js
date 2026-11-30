@@ -1,4 +1,3 @@
-// Pega aquí tu URL de Firebase Realtime Database (0 €):
 const FIREBASE_DB_URL = "https://todo-por-el-cloud-default-rtdb.europe-west1.firebasedatabase.app/";
 
 let catalogoCartas = [];
@@ -30,12 +29,33 @@ const estado = {
 };
 
 // ==========================================
+// VISTA PREVIA AL PASAR EL RATÓN (HOVER PC)
+// ==========================================
+function activarHoverCarta(elemento, carta) {
+  elemento.addEventListener("mouseenter", () => {
+    const prev = document.getElementById("hover-preview");
+    if (!prev) return;
+    document.getElementById("hover-img").src = carta.imgUrl;
+    document.getElementById("hover-nombre").textContent = carta.nombre;
+    document.getElementById("hover-stats").textContent = `${carta.tipo_clase} · Coste: ${carta.coste_o_cloud} · Dado: ${carta.dadoActual || carta.dado_combate}`;
+    document.getElementById("hover-efecto").textContent = carta.texto_efecto;
+    document.getElementById("hover-humor").textContent = `"${carta.texto_gracioso}"`;
+    prev.classList.remove("oculto");
+  });
+  elemento.addEventListener("mouseleave", () => {
+    const prev = document.getElementById("hover-preview");
+    if (prev) prev.classList.add("oculto");
+  });
+}
+
+// ==========================================
 // FEEDBACK VISUAL (CHOQUE DADOS, SHAKE, FLOAT)
 // ==========================================
 let choqueTimer = null;
-function mostrarChoqueVisual(titulo, lblIzq, numIzq, lblDer, numDer, textoResultado, ganoIzq) {
+function mostrarChoqueVisual(titulo, lblIzq, numIzq, lblDer, numDer, textoResultado, ganoIzq, subtitulo = "") {
   const ov = document.getElementById("overlay-choque");
   document.getElementById("choque-titulo").textContent = titulo;
+  document.getElementById("choque-subtitulo").textContent = subtitulo;
   document.getElementById("choque-lbl-izq").textContent = lblIzq;
   document.getElementById("choque-lbl-der").textContent = lblDer;
 
@@ -50,7 +70,7 @@ function mostrarChoqueVisual(titulo, lblIzq, numIzq, lblDer, numDer, textoResult
 
   ov.classList.remove("oculto");
   if (choqueTimer) clearTimeout(choqueTimer);
-  choqueTimer = setTimeout(() => ov.classList.add("oculto"), 1550);
+  choqueTimer = setTimeout(() => ov.classList.add("oculto"), 1700);
 }
 
 function sacudirTablero() {
@@ -69,13 +89,17 @@ function mostrarFlotanteCloud(esAliado, cantidad) {
   span.className = `float-cloud ${cantidad > 0 ? "pos" : "neg"}`;
   span.textContent = `${cantidad > 0 ? "+" : ""}${cantidad} CLOUD`;
   box.appendChild(span);
-  setTimeout(() => span.remove(), 1250);
+  setTimeout(() => span.remove(), 1350);
 }
 
 function logAccion(msg) {
   document.getElementById("log-banner").textContent = msg;
   historialDuelo.unshift(`[T${estado.turno}] ${msg}`);
-  if (historialDuelo.length > 25) historialDuelo.pop();
+  if (historialDuelo.length > 30) historialDuelo.pop();
+}
+
+function esperar(ms) {
+  return new Promise(res => setTimeout(res, ms));
 }
 
 // ==========================================
@@ -172,6 +196,7 @@ function renderSelectorComandantes() {
       <h3>${cmd.nombre}</h3>
       <p>DEF: ${cmd.dado_combate}</p>
     `;
+    activarHoverCarta(div, cmd);
     div.onclick = () => {
       document.querySelectorAll(".card-lider-select").forEach(el => el.classList.remove("seleccionado"));
       div.classList.add("seleccionado");
@@ -254,6 +279,7 @@ function renderCatalogoDeckbuilder() {
         <button class="btn-mas">+</button>
       </div>
     `;
+    activarHoverCarta(item, c);
     item.querySelector("img").onclick = () => abrirInspector(c);
     item.querySelector(".btn-menos").onclick = () => {
       if (cant > 0) {
@@ -413,7 +439,7 @@ function iniciarEscuchaSala() {
 }
 
 // ==========================================
-// REGLAS Y COMBATE CON FEEDBACK
+// REGLAS Y COMBATE
 // ==========================================
 function robarCarta(bando, nombreBando) {
   if (bando.mazo.length === 0) {
@@ -538,7 +564,7 @@ function pedirSeleccion(titulo, listaOpciones, etiquetaFn, onElegir, permitirCan
   const modal = document.getElementById("modal-carta");
   document.getElementById("modal-img").style.display = "none";
   document.getElementById("modal-fallback").classList.add("oculto");
-  document.getElementById("modal-desc").textContent = titulo;
+  document.getElementById("modal-desc").innerHTML = `<strong>${titulo}</strong>`;
   const cont = document.getElementById("modal-botones");
   cont.innerHTML = "";
 
@@ -546,7 +572,8 @@ function pedirSeleccion(titulo, listaOpciones, etiquetaFn, onElegir, permitirCan
     const btn = document.createElement("button");
     btn.className = "btn-mini cyan";
     btn.style.padding = "11px";
-    btn.style.fontSize = "0.84rem";
+    btn.style.fontSize = "0.86rem";
+    btn.style.textAlign = "left";
     btn.textContent = etiquetaFn(item);
     btn.onclick = () => {
       cerrarModal();
@@ -575,7 +602,7 @@ function usarPoderLider() {
   if (estado.aliado.habilidadLiderUsada) return logAccion("Ya usaste el poder de tu Comandante este turno.");
 
   if (lider.nombre === "CANICAS" || lider.nombre === "IKE") {
-    abrirInspector(lider, `<p style="color:#00f0ff;font-size:0.82rem;">⚡ Habilidad PASIVA: se activa automáticamente al jugar.</p>`);
+    abrirInspector(lider, `<p style="color:#00f0ff;font-size:0.84rem;">⚡ Habilidad PASIVA: se activa automáticamente al jugar.</p>`);
     return;
   }
   if (lider.nombre === "EL MASÓN") {
@@ -595,7 +622,7 @@ function usarPoderLider() {
     pedirSeleccion("WALD-A: Elige Artista/Insider a girar:", candidatos, u => `Girar ${u.nombre}`, uEl => {
       girandoUnidad(uEl, estado.rival, "Rival");
       estado.aliado.habilidadLiderUsada = true;
-      pedirSeleccion("WALD-A: Elige Equipo o Evento del mazo:", objetivosMazo, c => c.nombre, cBus => {
+      pedirSeleccion("WALD-A: Elige Equipo o Evento del mazo:", objetivosMazo, c => `${c.nombre} (Coste ${c.coste_o_cloud})`, cBus => {
         estado.aliado.mazo = barajar(estado.aliado.mazo.filter(x => x.uid !== cBus.uid));
         estado.aliado.mano.push(cBus);
         logAccion(`🎛️ WALD-A buscó ${cBus.nombre} en el mazo.`);
@@ -643,7 +670,8 @@ function intentarInvocar(carta) {
     "COSTE",
     costeObj,
     exito ? "✅ ¡INVOCACIÓN EXITOSA!" : "❌ TIRADA INSUFICIENTE (AL DESCARTE)",
-    exito
+    exito,
+    carta.texto_efecto
   );
 
   if (!exito) {
@@ -714,14 +742,39 @@ function ejecutarAlEntrarJugador(unidad) {
     const n = estado.aliado.mesa.length;
     for (let i = 0; i < n; i++) robarCarta(estado.aliado, "Tú");
   }
+  if (unidad.nombre === "COLECCIONISTA DE VINILOS RAROS") {
+    if (estado.aliado.mazo.length === 0) robarCarta(estado.aliado, "Tú");
+    const top5 = estado.aliado.mazo.slice(-5).reverse();
+    const eventos = top5.filter(c => c.tipo_clase.includes("Evento"));
+    if (eventos.length === 0) {
+      estado.aliado.mazo = barajar(estado.aliado.mazo);
+      logAccion(`💿 Coleccionista miró 5 cartas: no había Eventos y barajó el mazo.`);
+    } else {
+      pedirSeleccion("💿 Coleccionista (viste 5 cartas): elige 1er Evento para tu mano:", eventos, c => `${c.nombre} (Coste ${c.coste_o_cloud})`, ev1 => {
+        estado.aliado.mazo = estado.aliado.mazo.filter(x => x.uid !== ev1.uid);
+        estado.aliado.mano.push(ev1);
+        const restEventos = eventos.filter(x => x.uid !== ev1.uid);
+        if (restEventos.length > 0) {
+          pedirSeleccion("💿 Coleccionista: puedes quedarte un 2º Evento:", restEventos, c => `${c.nombre} (Coste ${c.coste_o_cloud})`, ev2 => {
+            estado.aliado.mazo = barajar(estado.aliado.mazo.filter(x => x.uid !== ev2.uid));
+            estado.aliado.mano.push(ev2);
+            logAccion(`💿 Coleccionista guardó ${ev1.nombre} y ${ev2.nombre}.`);
+          }, true);
+        } else {
+          estado.aliado.mazo = barajar(estado.aliado.mazo);
+          logAccion(`💿 Coleccionista guardó ${ev1.nombre} y barajó el resto.`);
+        }
+      }, true);
+    }
+  }
   if (unidad.nombre === "EL CHATARRERO DE EQUIPOS" && estado.aliado.cementerio.length > 0) {
-    pedirSeleccion("Chatarrero: recupera 1 carta del descarte:", estado.aliado.cementerio, c => c.nombre, el => {
+    pedirSeleccion("Chatarrero: recupera 1 carta del descarte:", estado.aliado.cementerio, c => `${c.nombre} (${c.tipo_clase})`, el => {
       estado.aliado.cementerio = estado.aliado.cementerio.filter(x => x.uid !== el.uid);
       estado.aliado.mano.push(el);
     });
   }
   if (unidad.nombre === "EL CONSEGUIDOR" && estado.aliado.cloud >= 4 && estado.aliado.mazo.length > 0) {
-    pedirSeleccion("El Conseguidor: paga 4 Cloud y busca cualquier carta:", estado.aliado.mazo, c => `${c.nombre} (${c.coste_o_cloud})`, el => {
+    pedirSeleccion("El Conseguidor: paga 4 Cloud y busca cualquier carta:", estado.aliado.mazo, c => `${c.nombre} (Coste ${c.coste_o_cloud})`, el => {
       modificarCloud(estado.aliado, -4, "Tú");
       estado.aliado.mazo = barajar(estado.aliado.mazo.filter(x => x.uid !== el.uid));
       estado.aliado.mano.push(el);
@@ -730,7 +783,7 @@ function ejecutarAlEntrarJugador(unidad) {
   if (unidad.nombre === "LA TARASCA DEL POLÍGONO") {
     const validos = estado.rival.mesa.filter(u => u.costeNum <= 8);
     if (validos.length > 0 && estado.aliado.mesa.length < 4) {
-      pedirSeleccion("La Tarasca: roba temporalmente un rival (coste <= 8):", validos, u => u.nombre, u => {
+      pedirSeleccion("La Tarasca: roba temporalmente un rival (coste <= 8):", validos, u => `${u.nombre} (${u.dadoActual})`, u => {
         estado.rival.mesa = estado.rival.mesa.filter(x => x.uid !== u.uid);
         u.girada = false;
         u.robadaTemporal = true;
@@ -762,10 +815,15 @@ function ejecutarAlEntrarJugador(unidad) {
 
 function buscarEnMazoJugador(filtroFn, titulo) {
   const opciones = estado.aliado.mazo.filter(filtroFn);
-  if (!opciones.length) { robarCarta(estado.aliado, "Tú"); return; }
-  pedirSeleccion(titulo, opciones, c => `${c.nombre} (${c.coste_o_cloud})`, el => {
+  if (!opciones.length) {
+    logAccion("🔎 No quedaban cartas de ese tipo en tu mazo: robas 1 carta.");
+    robarCarta(estado.aliado, "Tú");
+    return;
+  }
+  pedirSeleccion(titulo, opciones, c => `${c.nombre} (Coste ${c.coste_o_cloud})`, el => {
     estado.aliado.mazo = barajar(estado.aliado.mazo.filter(x => x.uid !== el.uid));
     estado.aliado.mano.push(el);
+    logAccion(`🔎 Añadiste ${el.nombre} a tu mano.`);
   });
 }
 
@@ -774,7 +832,7 @@ function ejecutarEquipoJugador(equipo) {
     pedirSeleccion("Contrato 360° a rival:", estado.rival.mesa, u => u.nombre, u => { u.dadoActual = "D4"; u.contrato360 = true; });
     return;
   }
-  if (!estado.aliado.mesa.length) return;
+  if (!estado.aliado.mesa.length) return logAccion("⚠️ No tenías personajes en mesa para equipar.");
   pedirSeleccion(`Equipar ${equipo.nombre} a:`, estado.aliado.mesa, u => `${u.nombre} (${u.dadoActual})`, u => {
     if (equipo.nombre === "MICRO CON AUTOTUNE PIRATA" || equipo.nombre === "CÁMARA 360 EN GIMBAL") u.dadoActual = subirNivelDado(u.dadoActual);
     if (equipo.texto_efecto.includes("Vínculo Vital")) u.vinculoVital = true;
@@ -792,6 +850,85 @@ function ejecutarEquipoJugador(equipo) {
 
 function ejecutarEventoJugador(carta) {
   switch (carta.nombre) {
+    case "FREESTYLE EN EL PORTAL": {
+      if (estado.aliado.mazo.length === 0) robarCarta(estado.aliado, "Tú");
+      const top3 = estado.aliado.mazo.slice(-3).reverse();
+      if (!top3.length) return logAccion("🎤 No quedan cartas en el mazo.");
+      pedirSeleccion(
+        "🎤 FREESTYLE EN EL PORTAL: Mira las 3 primeras de tu mazo y quédate 1:",
+        top3,
+        c => `${c.nombre} (Coste ${c.coste_o_cloud} · ${c.dado_combate}) — ${c.texto_efecto}`,
+        elegida => {
+          const restantes = top3.filter(x => x.uid !== elegida.uid);
+          estado.aliado.mazo = estado.aliado.mazo.filter(x => !top3.some(t => t.uid === x.uid));
+          // Ponemos las otras 2 al fondo del mazo (inicio del array)
+          estado.aliado.mazo.unshift(...restantes);
+          estado.aliado.mano.push(elegida);
+          logAccion(`🎤 Freestyle en el Portal: te quedas ${elegida.nombre} y mandas el resto al fondo.`);
+        }
+      );
+      break;
+    }
+    case "MASTERIZACIÓN A ÚLTIMA HORA": {
+      const validas = estado.aliado.cementerio.filter(c => c.tipo_clase.includes("Artista") || c.tipo_clase.includes("Insider"));
+      if (!validas.length) return logAccion("🎚️ No hay Artistas ni Insiders en tu descarte.");
+      pedirSeleccion("🎚️ Masterización: recupera un Artista o Insider del descarte:", validas, c => `${c.nombre} (${c.dado_combate})`, el => {
+        estado.aliado.cementerio = estado.aliado.cementerio.filter(x => x.uid !== el.uid);
+        estado.aliado.mano.push(el);
+        logAccion(`🎚️ Recuperaste ${el.nombre} a tu mano.`);
+      });
+      break;
+    }
+    case "COLAB CON CREADOR TOP": {
+      const validos = estado.aliado.mazo.filter(c => !c.tipo_clase.includes("Evento") && !c.tipo_clase.includes("Equipo") && c.costeNum <= 10);
+      if (!validos.length || estado.aliado.mesa.length >= 4) return logAccion("🤝 Sin objetivos <= 10 en mazo o mesa llena.");
+      pedirSeleccion("🤝 Colab Top: invoca gratis desde el mazo (coste <= 10):", validos, c => `${c.nombre} (${c.dado_combate})`, el => {
+        estado.aliado.mazo = barajar(estado.aliado.mazo.filter(x => x.uid !== el.uid));
+        const u = crearUnidadEnMesa(el);
+        u.recienEntrado = true;
+        estado.aliado.mesa.push(u);
+        ejecutarAlEntrarJugador(u);
+      });
+      break;
+    }
+    case "HACKEO DE CUENTA VERIFICADA": {
+      const girados = estado.rival.mesa.filter(u => u.girada);
+      if (!girados.length || estado.aliado.mesa.length >= 4) return logAccion("💻 No hay personajes rivales girados para hackear.");
+      pedirSeleccion("💻 Hackeo: toma el control de un rival girado este turno:", girados, u => `${u.nombre} (${u.dadoActual})`, u => {
+        estado.rival.mesa = estado.rival.mesa.filter(x => x.uid !== u.uid);
+        u.girada = false;
+        u.robadaTemporal = true;
+        estado.aliado.mesa.push(u);
+        logAccion(`💻 Hackeaste a ${u.nombre} y lo enderezaste en tu mesa.`);
+      });
+      break;
+    }
+    case "FILTRACIÓN EN TELEGRAM": {
+      if (!estado.rival.mano.length) return logAccion("📲 El rival no tiene cartas en mano.");
+      pedirSeleccion("📲 Filtración: elige una carta de la mano rival para mandarla al fondo de su mazo:", estado.rival.mano, c => `${c.nombre} (Coste ${c.coste_o_cloud})`, el => {
+        estado.rival.mano = estado.rival.mano.filter(x => x.uid !== el.uid);
+        estado.rival.mazo.unshift(el);
+        logAccion(`📲 Mandaste ${el.nombre} de la mano rival al fondo de su mazo.`);
+      });
+      break;
+    }
+    case "BEEF VIRAL": {
+      const validos = estado.rival.mesa.filter(u => u.costeNum <= 10);
+      if (!validos.length) return logAccion("🔥 No hay personajes rivales de coste 10 o menos.");
+      pedirSeleccion("🔥 Beef Viral: baja su dado a D4 este turno:", validos, u => `${u.nombre} (${u.dadoActual})`, u => {
+        u.dadoTempAnterior = u.dadoActual;
+        u.dadoActual = "D4";
+        logAccion(`🔥 ${u.nombre} baja a D4 por el Beef Viral.`);
+      });
+      break;
+    }
+    case "TREND DE BAILE EN TIKTOK": {
+      estado.aliado.mesa.forEach(u => {
+        if (u.tipo_clase.includes("Influencer") || u.tipo_clase.includes("Social")) u.bonusDado += 2;
+      });
+      logAccion("💃 Trend de TikTok: tus Influencer y Social ganan +2 este turno.");
+      break;
+    }
     case "CALADA DE LA SUERTE": estado.aliado.bonusProximoDado += 2; logAccion("🍀 +2 a tu próxima tirada."); break;
     case "CHANCHULLO RÁPIDO": estado.aliado.descuentoGlobal += 4; logAccion("🤝 Próxima invocación cuesta -4."); break;
     case "REDADA SORPRESA":
@@ -852,6 +989,17 @@ function activarHabilidadGirar(u) {
     pedirSeleccion("Vigía (bajar dado rival):", estado.rival.mesa, x => `${x.nombre} (${x.dadoActual})`, el => { el.dadoTempAnterior = el.dadoActual; el.dadoActual = bajarNivelDado(el.dadoActual); });
   } else if (u.nombre === "BOOKER DE SALA") buscarEnMazoJugador(c => c.tipo_clase.includes("Artista"), "Booker: elige Artista:");
   else if (u.nombre === "BEATMAKER EN LA SOMBRA") buscarEnMazoJugador(c => c.tipo_clase.includes("Equipo"), "Beatmaker: elige Equipo:");
+  else if (u.nombre === "FILMMAKER DE VIDEOCLIPS") {
+    const eqs = estado.aliado.mazo.filter(c => c.tipo_clase.includes("Equipo"));
+    const arts = estado.aliado.mesa.filter(x => x.tipo_clase.includes("Artista"));
+    if (eqs.length && arts.length) {
+      pedirSeleccion("🎬 Filmmaker: elige Equipo del mazo para equipar gratis:", eqs, c => c.nombre, eq => {
+        estado.aliado.mazo = barajar(estado.aliado.mazo.filter(x => x.uid !== eq.uid));
+        estado.aliado.cementerio.push(eq);
+        ejecutarEquipoJugador(eq);
+      });
+    } else logAccion("🎬 Sin Equipos en mazo o Artistas en mesa.");
+  }
   else if (u.nombre === "PRODUCTOR DE HABITACIÓN") estado.aliado.descuentoArtista = 3;
   else if (u.nombre === "DJ DE LIVETIKTOK") {
     const t = tirarDado("D4");
@@ -935,7 +1083,10 @@ function atacarObjetivo(objetivoUnidad = null) {
   sincronizarSalaOnline();
 }
 
-function pasarTurno() {
+// ==========================================
+// TURNO DE LA IA PASO A PASO (VISIBLE Y ANIMADO)
+// ==========================================
+async function pasarTurno() {
   if (!estado.esTurnoJugador) return;
   estado.esTurnoJugador = false;
   estado.atacanteSeleccionado = null;
@@ -972,54 +1123,113 @@ function pasarTurno() {
     return;
   }
 
+  // --- TURNO DE LA IA PASO A PASO ---
   actualizarUI();
-  setTimeout(() => {
-    estado.rival.mesa.forEach(u => {
-      if (u.congeladoTurnos > 0) u.congeladoTurnos--;
-      else { u.girada = false; u.noAtacaEsteTurno = false; }
-    });
-    robarCarta(estado.rival, "Rival");
-    const maxInt = estado.rival.toqueDeQuedaTurnos > 0 ? 1 : maxIntentosTurno();
-    estado.rival.toqueDeQuedaTurnos = 0;
+  logAccion(`🤖 Turno de ${estado.rival.lider.nombre}...`);
+  await esperar(750);
 
-    for (let i = 0; i < maxInt; i++) {
-      if (!estado.rival.mano.length) break;
-      const c = estado.rival.mano.shift();
-      if (!c.tipo_clase.includes("Evento") && !c.tipo_clase.includes("Equipo") && estado.rival.mesa.length < 4 && tirarDado("D20") >= c.costeNum) {
-        const u = crearUnidadEnMesa(c);
-        u.recienEntrado = true;
-        estado.rival.mesa.push(u);
-        logAccion(`🤖 Rival invoca a ${c.nombre} (${c.dado_combate}).`);
-      } else {
-        estado.rival.cementerio.push(c);
+  estado.rival.mesa.forEach(u => {
+    if (u.congeladoTurnos > 0) u.congeladoTurnos--;
+    else { u.girada = false; u.noAtacaEsteTurno = false; }
+  });
+  robarCarta(estado.rival, "Rival");
+  actualizarUI();
+
+  const maxInt = estado.rival.toqueDeQuedaTurnos > 0 ? 1 : maxIntentosTurno();
+  estado.rival.toqueDeQuedaTurnos = 0;
+
+  for (let i = 0; i < maxInt; i++) {
+    if (!estado.rival.mano.length) break;
+    // La IA prioriza cartas jugables y de coste asumible
+    estado.rival.mano.sort((a, b) => a.costeNum - b.costeNum);
+    const c = estado.rival.mano.shift();
+    const t20 = tirarDado("D20");
+    const exito = t20 >= c.costeNum;
+
+    mostrarChoqueVisual(
+      `🤖 RIVAL INTENTA: ${c.nombre}`,
+      "D20 RIVAL",
+      t20,
+      "COSTE",
+      c.costeNum,
+      exito ? `✅ RIVAL INVOCA ${c.nombre}` : `❌ RIVAL FALLA ${c.nombre}`,
+      exito,
+      c.texto_efecto
+    );
+    logAccion(exito ? `🤖 Rival invoca ${c.nombre} (${t20}/${c.costeNum})` : `🤖 Rival falla ${c.nombre} (${t20}/${c.costeNum})`);
+    await esperar(1400);
+
+    if (exito && !c.tipo_clase.includes("Evento") && !c.tipo_clase.includes("Equipo") && estado.rival.mesa.length < 4) {
+      const u = crearUnidadEnMesa(c);
+      u.recienEntrado = true;
+      estado.rival.mesa.push(u);
+      if (estado.rival.lider.nombre === "CANICAS" && (u.tipo_clase.includes("Artista") || u.tipo_clase.includes("Social"))) {
+        modificarCloud(estado.rival, tirarDado("D4"), "Rival");
       }
+      if (u.nombre === "CARTERISTA DE LA COLA") robarCarta(estado.rival, "Rival");
+      if (u.nombre === "FEITOSCARTEL") modificarCloud(estado.rival, 4, "Rival");
+    } else {
+      estado.rival.cementerio.push(c);
     }
-    estado.rival.mesa.forEach(u => {
-      if (u.girada || u.esDefensor) return;
-      u.girada = true;
-      const tA = tirarDado(u.dadoActual);
+    actualizarUI();
+    await esperar(500);
+  }
+
+  // Fase de ataque de la IA
+  for (const u of [...estado.rival.mesa]) {
+    if (u.girada || u.esDefensor) continue;
+    u.girada = true;
+    actualizarUI();
+
+    const bloqueadoresAliados = estado.aliado.mesa.filter(a => !a.girada && (a.bloqueadorObligatorio || a.esDefensor));
+    const objetivo = bloqueadoresAliados.length > 0 ? bloqueadoresAliados[0] : (estado.aliado.mesa.length > 0 && Math.random() < 0.45 ? estado.aliado.mesa[0] : null);
+
+    const tA = tirarDado(u.dadoActual);
+    if (objetivo) {
+      const tD = tirarDado(objetivo.dadoActual) + objetivo.bonusDado;
+      if (tA > tD) {
+        destruirUnidadAliada(objetivo);
+        mostrarChoqueVisual(`🤖 ${u.nombre} ATACA A ${objetivo.nombre}`, "TU DEF", tD, "ATK RIVAL", tA, `💀 ¡${objetivo.nombre} DESTRUIDO!`, false);
+        logAccion(`🤖 ${u.nombre} destruye a tu ${objetivo.nombre} (${tA} vs ${tD}).`);
+      } else if (tA < tD) {
+        destruirUnidadRival(u);
+        mostrarChoqueVisual(`🤖 ${u.nombre} ATACA A ${objetivo.nombre}`, "TU DEF", tD, "ATK RIVAL", tA, `🛡️ ¡DEFIENDES Y DESTRUYES AL RIVAL!`, true);
+        logAccion(`🛡️ Tu ${objetivo.nombre} destruye a ${u.nombre} (${tD} vs ${tA}).`);
+      } else {
+        if (!objetivo.sobreviveEmpate) destruirUnidadAliada(objetivo);
+        if (!u.sobreviveEmpate) destruirUnidadRival(u);
+        mostrarChoqueVisual(`EMPATE CON RIVAL`, "TU DEF", tD, "ATK RIVAL", tA, `⚔️ EMPATE EN ${tA}`, null);
+      }
+    } else {
       const tD = tirarDado(estado.aliado.lider.dado_combate);
       if (tA > tD) {
         const dmg = tA - tD;
         modificarCloud(estado.aliado, -dmg, "Tú");
-        mostrarChoqueVisual(`RIVAL ATACA CON ${u.nombre}`, "TU LÍDER", tD, u.nombre, tA, `💥 RECIBES -${dmg} CLOUD`, false);
+        if (u.vinculoVital) modificarCloud(estado.rival, dmg, "Rival");
+        mostrarChoqueVisual(`🤖 ${u.nombre} ATACA TU LÍDER`, "TU LÍDER", tD, u.nombre, tA, `💥 RECIBES -${dmg} CLOUD`, false);
+        logAccion(`💥 ${u.nombre} te quita ${dmg} Cloud (${tA} vs ${tD}).`);
+      } else {
+        mostrarChoqueVisual(`🤖 ${u.nombre} ATACA TU LÍDER`, "TU LÍDER", tD, u.nombre, tA, `🛡️ ¡BLOQUEAS EL GOLPE!`, true);
+        logAccion(`🛡️ Bloqueas el ataque de ${u.nombre} (${tD} vs ${tA}).`);
       }
-    });
-
-    comprobarVictoria();
-    estado.turno++;
-    estado.esTurnoJugador = true;
-    estado.intentosUsados = 0;
-    estado.aliado.habilidadLiderUsada = false;
-    estado.aliado.toqueDeQuedaTurnos = Math.max(0, estado.aliado.toqueDeQuedaTurnos - 1);
-    estado.aliado.mesa.forEach(u => {
-      if (u.congeladoTurnos > 0) u.congeladoTurnos--;
-      else { u.girada = false; u.noAtacaEsteTurno = false; }
-    });
-    robarCarta(estado.aliado, "Tú");
+    }
     actualizarUI();
-    logAccion(`Turno ${estado.turno} · Tu turno.`);
-  }, 850);
+    await esperar(1500);
+    comprobarVictoria();
+  }
+
+  estado.turno++;
+  estado.esTurnoJugador = true;
+  estado.intentosUsados = 0;
+  estado.aliado.habilidadLiderUsada = false;
+  estado.aliado.toqueDeQuedaTurnos = Math.max(0, estado.aliado.toqueDeQuedaTurnos - 1);
+  estado.aliado.mesa.forEach(u => {
+    if (u.congeladoTurnos > 0) u.congeladoTurnos--;
+    else { u.girada = false; u.noAtacaEsteTurno = false; }
+  });
+  robarCarta(estado.aliado, "Tú");
+  actualizarUI();
+  logAccion(`Turno ${estado.turno} · Tu turno (puedes intentar ${maxIntentosTurno()} invocaciones).`);
 }
 
 function comprobarVictoria() {
@@ -1049,7 +1259,12 @@ function abrirInspector(carta, accionesHtml = "") {
     document.getElementById("fb-humor").textContent = `"${carta.texto_gracioso}"`;
     document.getElementById("fb-dado").textContent = carta.dado_combate;
   };
-  document.getElementById("modal-desc").innerHTML = `<strong>${carta.nombre}</strong> <span style="color:#00f0ff;">[${carta.tipo_clase}]</span><br>${carta.texto_efecto}`;
+  document.getElementById("modal-desc").innerHTML = `
+    <strong style="color:#ebff00;font-size:1rem;">${carta.nombre}</strong><br>
+    <span style="color:#00f0ff;font-size:0.8rem;">${carta.tipo_clase} · Coste: ${carta.coste_o_cloud} · Dado: ${carta.dadoActual || carta.dado_combate}</span>
+    <p style="margin-top:8px;">${carta.texto_efecto}</p>
+    <p style="margin-top:6px;font-size:0.78rem;color:#a699c4;font-style:italic;">"${carta.texto_gracioso}"</p>
+  `;
   document.getElementById("modal-botones").innerHTML = accionesHtml;
   modal.classList.remove("oculto");
 }
@@ -1068,6 +1283,7 @@ function actualizarUI() {
   document.getElementById("rival-lider-img").src = estado.rival.lider.imgUrl;
   document.getElementById("rival-lider-nombre").textContent = estado.rival.lider.nombre;
   document.getElementById("rival-lider-dado").textContent = `DEF: ${estado.rival.lider.dado_combate}`;
+  document.getElementById("rival-lider-pasiva").textContent = estado.rival.lider.texto_efecto;
   document.getElementById("rival-cloud").textContent = estado.rival.cloud;
   document.getElementById("rival-mazo-count").textContent = estado.rival.mazo.length;
   document.getElementById("rival-mano-count").textContent = estado.rival.mano.length;
@@ -1076,12 +1292,13 @@ function actualizarUI() {
   document.getElementById("aliado-lider-img").src = estado.aliado.lider.imgUrl;
   document.getElementById("aliado-lider-nombre").textContent = estado.aliado.lider.nombre;
   document.getElementById("aliado-lider-dado").textContent = `DEF: ${estado.aliado.lider.dado_combate}`;
+  document.getElementById("aliado-lider-pasiva").textContent = estado.aliado.lider.texto_efecto;
   document.getElementById("aliado-cloud").textContent = estado.aliado.cloud;
   document.getElementById("aliado-mazo-count").textContent = estado.aliado.mazo.length;
   document.getElementById("aliado-cem-count").textContent = estado.aliado.cementerio.length;
 
-  document.getElementById("indicador-turno").textContent = estado.esTurnoJugador ? `TURNO ${estado.turno} · TU TURNO` : `TURNO ${estado.turno} · RIVAL`;
-  document.getElementById("indicador-intentos").textContent = `INVOC: ${estado.intentosUsados}/${maxIntentosTurno()}`;
+  document.getElementById("indicador-turno").textContent = estado.esTurnoJugador ? `TURNO ${estado.turno} · TU TURNO` : `TURNO ${estado.turno} · TURNO RIVAL`;
+  document.getElementById("indicador-intentos").textContent = `INVOCACIONES: ${estado.intentosUsados} / ${maxIntentosTurno()}`;
   document.getElementById("btn-pasar-turno").disabled = !estado.esTurnoJugador;
   document.getElementById("btn-habilidad-lider").disabled = !estado.esTurnoJugador || estado.aliado.habilidadLiderUsada;
 
@@ -1106,6 +1323,7 @@ function actualizarUI() {
       ${est ? `<span class="slot-estados">${est}</span>` : ""}
       <span class="slot-badge">${u.dadoActual}</span>
     `;
+    activarHoverCarta(slot, u);
     slot.onclick = () => {
       if (!estado.esTurnoJugador || u.girada) { abrirInspector(u); return; }
       let botones = "";
@@ -1129,6 +1347,7 @@ function actualizarUI() {
       ${est ? `<span class="slot-estados">${est}</span>` : ""}
       <span class="slot-badge">${u.dadoActual}</span>
     `;
+    activarHoverCarta(slot, u);
     slot.onclick = () => {
       if (estado.atacanteSeleccionado) atacarObjetivo(u);
       else abrirInspector(u);
@@ -1143,10 +1362,11 @@ function actualizarUI() {
     const div = document.createElement("div");
     div.className = `carta-mano ${puedeInvocar ? "jugable" : ""}`;
     div.innerHTML = `<img src="${carta.imgUrl}" onerror="this.style.display='none'" /><span class="coste-pill">${carta.coste_o_cloud}</span><div class="mini-texto-card"><strong>${carta.nombre}</strong><span>${carta.dado_combate}</span></div>`;
+    activarHoverCarta(div, carta);
     div.onclick = () => {
       const btn = puedeInvocar
         ? `<button class="btn-neon" onclick="cerrarModal(); intentarInvocarPorUid('${carta.uid}')">🎲 INVOCAR (TIRAR D20 ≥ ${carta.coste_o_cloud})</button>`
-        : `<p style="color:#ff2a6d;font-size:0.8rem;text-align:center;">Sin invocaciones disponibles este turno</p>`;
+        : `<p style="color:#ff2a6d;font-size:0.84rem;text-align:center;">Sin invocaciones disponibles este turno</p>`;
       abrirInspector(carta, btn);
     };
     manoEl.appendChild(div);
@@ -1154,7 +1374,7 @@ function actualizarUI() {
 }
 
 // ==========================================
-// HISTORIAL Y GUÍA DE REGLAS RÁPIDAS
+// HISTORIAL Y GUÍA DE REGLAS
 // ==========================================
 document.getElementById("btn-ver-log").onclick = () => {
   document.getElementById("modal-info-titulo").textContent = "📜 HISTORIAL DE ACCIONES";
