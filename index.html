@@ -3,171 +3,222 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#090512" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>TODO POR EL CLOUD · TCG v5.0</title>
   <link rel="manifest" href="manifest.json" />
-  <title>TODO POR EL CLOUD // v2.0</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta name="theme-color" content="#07050c" />
+  <link rel="stylesheet" href="style.css?v=5" />
 </head>
 <body>
-  <!-- PANTALLA 1: INICIO Y MULTIJUGADOR -->
-  <section id="pantalla-inicio" class="pantalla activa">
-    <header class="logo-header">
-      <div class="badge-grx">EDICIÓN GRX · v2.0 ONLINE</div>
-      <h1>TODO POR EL <span>CLOUD</span></h1>
-      <p id="resumen-mazo-activo">Mazo activo: Automático (20 cartas)</p>
-    </header>
 
-    <div class="selector-titulo">1. ELIGE TU COMANDANTE</div>
-    <div id="grid-comandantes" class="grid-comandantes"></div>
+  <!-- VISTA PREVIA AL PASAR EL RATÓN (PC / HOVER) -->
+  <div id="hover-preview" class="oculto">
+    <img id="hover-img" src="" alt="Vista previa" />
+    <div id="hover-info">
+      <strong id="hover-nombre"></strong>
+      <span id="hover-stats"></span>
+      <p id="hover-efecto"></p>
+      <em id="hover-humor"></em>
+    </div>
+  </div>
 
-    <div class="bloque-acciones-inicio">
-      <button id="btn-abrir-deckbuilder" class="btn-mini cyan grande" disabled>
-        🛠️ CONSTRUCTOR DE MAZO (<span id="contador-mazo-home">AUTO</span>)
-      </button>
-
-      <button id="btn-iniciar-ia" class="btn-neon" disabled>
-        🤖 JUGAR 1v1 VS IA
-      </button>
-
-      <div class="caja-online">
-        <div class="online-titulo">🌐 DUELO ONLINE ENTRE MÓVILES (GRATIS)</div>
-        <div class="online-fila">
-          <button id="btn-crear-sala" class="btn-mini cyan" disabled>CREAR SALA</button>
-          <input id="input-codigo-sala" type="text" maxlength="4" placeholder="CÓDIGO (EJ: GRX1)" />
-          <button id="btn-unirse-sala" class="btn-mini yellow" disabled>UNIRSE</button>
+  <!-- CAPA DE CHOQUE DE DADOS Y ACCIONES DE LA IA -->
+  <div id="overlay-choque" class="oculto">
+    <div class="choque-box">
+      <div id="choque-titulo" class="choque-titulo">COMBATE DE DADOS</div>
+      <div id="choque-subtitulo" class="choque-subtitulo"></div>
+      <div class="choque-vs">
+        <div class="choque-lado">
+          <small id="choque-lbl-izq">TÚ</small>
+          <span id="choque-num-izq" class="choque-num">12</span>
         </div>
-        <div id="estado-sala" class="estado-sala">Elige Comandante para crear o entrar a una sala</div>
+        <div class="choque-x">VS</div>
+        <div class="choque-lado">
+          <small id="choque-lbl-der">RIVAL</small>
+          <span id="choque-num-der" class="choque-num">8</span>
+        </div>
       </div>
+      <div id="choque-resultado" class="choque-res">💥 ¡4 DE DAÑO AL LÍDER!</div>
+    </div>
+  </div>
+
+  <!-- PANTALLA 1: INICIO -->
+  <section id="pantalla-inicio" class="pantalla activa">
+    <div class="header-inicio">
+      <h1>TODO POR EL CLOUD</h1>
+      <p>Elige tu Comandante · Llega a 40 Cloud o hunde al rival a 0</p>
+    </div>
+
+    <div id="grid-comandantes"></div>
+
+    <div class="panel-acciones-inicio">
+      <div id="resumen-mazo-activo" class="resumen-lider-txt">
+        Selecciona un Comandante para empezar
+      </div>
+
+      <button id="btn-iniciar-ia" class="btn-neon" disabled>⚔️ DUELO RÁPIDO VS IA</button>
+
+      <button id="btn-abrir-deckbuilder" class="btn-mini cyan" style="padding:12px;font-size:0.9rem;" disabled>
+        🃏 EDITAR MAZO (<span id="contador-mazo-home">AUTO</span>)
+      </button>
+
+      <div class="fila-online">
+        <button id="btn-crear-sala" class="btn-mini yellow" style="flex:1;padding:12px;" disabled>🌐 CREAR SALA 1v1</button>
+        <input id="input-codigo-sala" maxlength="4" placeholder="CÓDIGO" />
+        <button id="btn-unirse-sala" class="btn-mini cyan" style="padding:12px;" disabled>UNIRSE</button>
+      </div>
+      <div id="estado-sala" style="text-align:center;font-size:0.82rem;color:#ebff00;"></div>
     </div>
   </section>
 
-  <!-- PANTALLA 2: CONSTRUCTOR DE MAZOS (DECKBUILDER 20 CARTAS) -->
+  <!-- PANTALLA 2: CONSTRUCTOR DE MAZOS -->
   <section id="pantalla-deckbuilder" class="pantalla">
-    <header class="db-header">
-      <div>
-        <strong id="db-titulo-lider">MAZO DE CANICAS</strong>
-        <div class="db-sub">Cartas: <span id="db-total">0</span> / 20 (Máx. 2 copias)</div>
-      </div>
-      <div class="db-botones-top">
-        <button id="btn-db-auto" class="btn-mini cyan">AUTO 20</button>
-        <button id="btn-db-limpiar" class="btn-mini">VACIAR</button>
-      </div>
-    </header>
+    <div class="db-header">
+      <strong id="db-titulo-lider" style="color:#ebff00;font-size:1.1rem;">MAZO</strong>
+      <span style="font-size:0.95rem;font-weight:900;color:#00f0ff;"><span id="db-total">0</span> / 20</span>
+    </div>
 
     <div class="db-filtros">
       <button class="filtro-btn activo" data-filtro="TODOS">TODOS</button>
       <button class="filtro-btn" data-filtro="Artista">ARTISTA</button>
       <button class="filtro-btn" data-filtro="Insider">INSIDER</button>
       <button class="filtro-btn" data-filtro="Influencer">INFLUENCER</button>
-      <button class="filtro-btn" data-filtro="Dinero">DINERO/IND</button>
-      <button class="filtro-btn" data-filtro="Evento">EVENTO</button>
-      <button class="filtro-btn" data-filtro="Equipo">EQUIPO</button>
+      <button class="filtro-btn" data-filtro="Social">SOCIAL</button>
+      <button class="filtro-btn" data-filtro="Fiesta">FIESTA</button>
+      <button class="filtro-btn" data-filtro="Industria">INDUSTRIA</button>
+      <button class="filtro-btn" data-filtro="Dinero">DINERO</button>
+      <button class="filtro-btn" data-filtro="Equipo">EQUIPOS</button>
+      <button class="filtro-btn" data-filtro="Evento">EVENTOS</button>
     </div>
 
-    <div id="db-catalogo" class="db-catalogo"></div>
+    <div id="db-catalogo"></div>
 
-    <footer class="db-footer">
-      <div class="db-codigos">
-        <button id="btn-exportar-mazo" class="btn-mini cyan">📋 COPIAR CÓDIGO</button>
-        <button id="btn-importar-mazo" class="btn-mini">📥 PEGAR CÓDIGO</button>
-      </div>
-      <button id="btn-guardar-mazo" class="btn-neon" disabled>GUARDAR MAZO DE 20 CARTAS</button>
-      <button id="btn-volver-inicio" class="btn-cerrar">VOLVER SIN GUARDAR</button>
-    </footer>
+    <div class="db-footer">
+      <button id="btn-db-limpiar" class="btn-mini" style="background:#261b3d;color:#fff;">VACIAR</button>
+      <button id="btn-db-auto" class="btn-mini cyan">AUTO 20</button>
+      <button id="btn-exportar-mazo" class="btn-mini yellow">COPIAR</button>
+      <button id="btn-importar-mazo" class="btn-mini yellow">PEGAR</button>
+    </div>
+    <div class="db-footer" style="border-top:none;padding-top:6px;">
+      <button id="btn-volver-inicio" class="btn-mini" style="background:#1c142e;color:#9b8fb8;">VOLVER</button>
+      <button id="btn-guardar-mazo" class="btn-neon" disabled>GUARDAR MAZO</button>
+    </div>
   </section>
 
-  <!-- PANTALLA 3: TABLERO DE JUEGO MÓVIL -->
-  <main id="pantalla-juego" class="pantalla">
-    <div class="zona-jugador rival">
-      <div class="hud-lider">
-        <div class="lider-info" id="rival-lider-box">
-          <img id="rival-lider-img" src="" alt="Comandante Rival" />
-          <div>
-            <div id="rival-lider-nombre" class="lider-nombre">RIVAL</div>
-            <div id="rival-lider-dado" class="lider-dado">DEF: D20</div>
+  <!-- PANTALLA 3: TABLERO DE DUELO -->
+  <section id="pantalla-juego" class="pantalla">
+    <div class="tablero-contenedor">
+
+      <!-- BARRA RIVAL -->
+      <div class="zona-lider-bar rival">
+        <div id="rival-lider-box" class="lider-info-box">
+          <img id="rival-lider-img" class="lider-avatar" src="" alt="Líder Rival" />
+          <div class="lider-datos">
+            <strong id="rival-lider-nombre">RIVAL</strong>
+            <span id="rival-lider-dado">DEF: D12</span>
+            <small id="rival-lider-pasiva" class="lider-pasiva-mini"></small>
           </div>
         </div>
-        <div class="contadores-zona">
-          <div class="nube-cloud rival-cloud">
-            <span class="tag-cloud">CLOUD</span>
-            <strong id="rival-cloud">20</strong>
+
+        <div id="rival-cloud-box" class="cloud-badge" style="position:relative;">
+          <small>CLOUD RIVAL</small>
+          <span id="rival-cloud">20</span>
+        </div>
+
+        <div class="contadores-pila">
+          <div>MAZO<br><strong id="rival-mazo-count">16</strong></div>
+          <div>MANO<br><strong id="rival-mano-count">4</strong></div>
+          <div>DESC<br><strong id="rival-cem-count">0</strong></div>
+        </div>
+      </div>
+
+      <!-- MESA RIVAL -->
+      <div id="rival-mesa" class="zona-mesa"></div>
+
+      <!-- BARRA CENTRAL DE ESTADO -->
+      <div class="barra-central-turno">
+        <div class="info-turno-txt">
+          <span id="indicador-turno">TURNO 1 · TU TURNO</span>
+          <span id="indicador-intentos">INVOCACIONES: 0 / 1</span>
+        </div>
+
+        <div id="visor-dado"><span id="dado-texto">D20 LISTO</span></div>
+
+        <div style="display:flex;gap:5px;">
+          <button id="btn-toggle-sfx" class="btn-mini" style="background:#1f1636;color:#00ff9d;" title="Sonido">🔊</button>
+          <button id="btn-ver-log" class="btn-mini" style="background:#1f1636;color:#00f0ff;">📜</button>
+          <button id="btn-ver-ayuda" class="btn-mini" style="background:#1f1636;color:#ebff00;">?</button>
+          <button id="btn-pasar-turno" class="btn-mini yellow">PASAR ⏭️</button>
+        </div>
+      </div>
+
+      <div id="log-banner">Pasa el ratón o toca una carta para leer su efecto completo.</div>
+
+      <!-- MESA ALIADA -->
+      <div id="aliado-mesa" class="zona-mesa"></div>
+
+      <!-- BARRA ALIADA -->
+      <div class="zona-lider-bar aliado">
+        <div id="aliado-lider-box" class="lider-info-box">
+          <img id="aliado-lider-img" class="lider-avatar" src="" alt="Tu Líder" />
+          <div class="lider-datos">
+            <strong id="aliado-lider-nombre">TÚ</strong>
+            <span id="aliado-lider-dado">DEF: D10</span>
+            <small id="aliado-lider-pasiva" class="lider-pasiva-mini"></small>
           </div>
-          <div class="pilas-info">
-            <span>Mazo: <b id="rival-mazo-count">20</b></span>
-            <span>Mano: <b id="rival-mano-count">4</b></span>
-            <span>Cem: <b id="rival-cem-count">0</b></span>
+        </div>
+
+        <div id="aliado-cloud-box" class="cloud-badge" style="position:relative;">
+          <small>TU CLOUD</small>
+          <span id="aliado-cloud">20</span>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button id="btn-habilidad-lider" class="btn-mini cyan">⚡ PODER</button>
+          <div class="contadores-pila">
+            <div>MAZO<br><strong id="aliado-mazo-count">16</strong></div>
+            <div>DESC<br><strong id="aliado-cem-count">0</strong></div>
           </div>
         </div>
       </div>
-      <div id="rival-mesa" class="mesa-slots"></div>
+
+      <!-- MANO DEL JUGADOR -->
+      <div id="aliado-mano"></div>
     </div>
+  </section>
 
-    <div class="barra-central">
-      <div class="estado-turno">
-        <span id="indicador-turno" class="badge-turno">TURNO 1 · TU TURNO</span>
-        <span id="indicador-intentos" class="badge-intentos">INVOCACIONES: 0 / 1</span>
+  <!-- MODAL INSPECTOR / SELECCIÓN DE CARTAS -->
+  <div id="modal-carta" class="oculto">
+    <div class="modal-carta-layout">
+      <img id="modal-img" src="" alt="Carta" />
+      <div id="modal-fallback" class="oculto" style="background:#18112b;border:2px solid #ebff00;border-radius:12px;padding:16px;max-width:320px;text-align:center;">
+        <h3 id="fb-nombre" style="color:#ebff00;"></h3>
+        <p id="fb-tipo" style="color:#00f0ff;font-size:0.85rem;"></p>
+        <p>Coste D20: <strong id="fb-coste"></strong> · Dado: <strong id="fb-dado"></strong></p>
+        <p id="fb-efecto" style="margin-top:8px;font-size:0.9rem;"></p>
+        <p id="fb-humor" style="margin-top:6px;font-size:0.8rem;color:#9b8fb8;font-style:italic;"></p>
       </div>
-
-      <div id="visor-dado" class="visor-dado">
-        <span id="dado-texto">LISTO</span>
+      <div class="modal-panel-der">
+        <div id="modal-desc"></div>
+        <div id="modal-botones"></div>
+        <button id="btn-cerrar-modal">CERRAR</button>
       </div>
-
-      <div class="acciones-turno">
-        <button id="btn-habilidad-lider" class="btn-mini cyan">PODER LÍDER</button>
-        <button id="btn-pasar-turno" class="btn-mini yellow">PASAR TURNO</button>
-      </div>
-    </div>
-
-    <div class="zona-jugador aliado">
-      <div id="aliado-mesa" class="mesa-slots"></div>
-
-      <div class="hud-lider">
-        <div class="lider-info" id="aliado-lider-box">
-          <img id="aliado-lider-img" src="" alt="Tu Comandante" />
-          <div>
-            <div id="aliado-lider-nombre" class="lider-nombre">COMANDANTE</div>
-            <div id="aliado-lider-dado" class="lider-dado">DEF: D12</div>
-          </div>
-        </div>
-        <div class="contadores-zona">
-          <div class="nube-cloud aliado-cloud">
-            <span class="tag-cloud">CLOUD</span>
-            <strong id="aliado-cloud">20</strong>
-          </div>
-          <div class="pilas-info">
-            <span>Mazo: <b id="aliado-mazo-count">20</b></span>
-            <span>Cem: <b id="aliado-cem-count">0</b></span>
-          </div>
-        </div>
-      </div>
-
-      <div id="aliado-mano" class="mano-scroll"></div>
-    </div>
-  </main>
-
-  <!-- MODAL INSPECTOR / SELECTORES -->
-  <div id="modal-carta" class="modal oculto">
-    <div class="modal-card">
-      <div class="modal-img-wrap">
-        <img id="modal-img" src="" alt="Carta" />
-        <div id="modal-fallback" class="carta-fallback oculto">
-          <div class="fb-top"><span id="fb-nombre"></span><span id="fb-coste"></span></div>
-          <div id="fb-tipo" class="fb-tipo"></div>
-          <div id="fb-efecto" class="fb-efecto"></div>
-          <div id="fb-humor" class="fb-humor"></div>
-          <div id="fb-dado" class="fb-dado"></div>
-        </div>
-      </div>
-      <p id="modal-desc" class="modal-desc"></p>
-      <div id="modal-botones" class="modal-botones"></div>
-      <button id="btn-cerrar-modal" class="btn-cerrar">CERRAR</button>
     </div>
   </div>
 
-  <div id="log-banner" class="log-banner">Todo por el Cloud v2.0 · Listo</div>
+  <!-- MODAL HISTORIAL Y REGLAS -->
+  <div id="modal-info" class="oculto">
+    <div class="modal-info-card">
+      <h3 id="modal-info-titulo" style="color:#ebff00;margin-bottom:10px;">HISTORIAL DEL DUELO</h3>
+      <div id="modal-info-contenido" class="modal-info-scroll"></div>
+      <button id="btn-cerrar-info" class="btn-neon" style="width:100%;margin-top:12px;">ENTENDIDO</button>
+    </div>
+  </div>
 
-  <script src="game.js"></script>
+  <script src="game.js?v=5"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js?v=5").catch(() => {});
+    }
+  </script>
 </body>
 </html>

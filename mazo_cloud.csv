@@ -1,61 +1,97 @@
-es_comandante;archivo_imagen;nombre;coste_o_cloud;tipo_clase;dado_combate;texto_efecto;texto_gracioso
-SI;canicas.png;CANICAS;20;Comandante // Artista / Social;D12;No ataca a líderes. Al entrar un personaje Artista o Social, gíralo: tira D4 y suma ese Cloud a tu Comandante.;El que montó el bolo sin poner un duro y salió en todos los carteles.
-SI;sly.png;IKE;20;Comandante // Insider / Influencer;D20;No ataca a líderes. Cuando un personaje Insider o Influencer ataca al líder rival, tira dos veces su dado y quédate con el mayor.;Conozco atajos del algoritmo y de la puerta trasera que no salen en los mapas.
-SI;el_mason.png;EL MASÓN;20;Comandante // Industria / Dinero;D20;No ataca a líderes. Una vez por turno, cambia el resultado de un D20 rival a 1.;No tiene cara en Instagram, pero es dueño de la sala y del sello.
-SI;wald_a.png;WALD-A;20;Comandante // Artista / Insider;D12;No ataca a líderes. Gira un Artista o Insider aliado (1/turno): busca un Equipo o Evento en tu mazo y ponlo en tu mano.;Te cocina el beat, te mezcla las voces y encima pincha el cierre de la sala.
-NO;tecnico_bolo.png;TÉCNICO DE BOLO;8;Insider // Sonido;D4;Gira esta carta: un Artista aliado sube su dado un nivel de forma permanente.;Si el micro pita, dice que es culpa de tu voz y sigue fumando fuera.
-NO;rapero_parque.png;RAPERO DE PARQUE;3;Artista;D4;Al entrar, si tienes otro Artista en mesa, suma +1 Cloud a tu Comandante.;Lleva tres años diciendo que este viernes saca el EP.
-NO;dj_livetiktok.png;DJ DE LIVETIKTOK;6;Artista / Social;D6;Gira esta carta: tira D4; si sale 4, todos tus Artistas ganan +1 al resultado de su dado este turno.;Tiene 600 temas en Rekordbox y ninguno con los BPM bien.
-NO;feitoscartel.png;FEITOSCARTEL;15;Artista // Colectivo;D12;Al entrar, ganas 4 de Cloud (o +1 de Cloud por cada otro Artista que controles en mesa).;Cobra en caché, llega dos horas tarde y aún así llena la sala.
-NO;random_backstage.png;RANDOM DEL BACKSTAGE;2;Social;D4;Si controlas a Canicas, cuesta 0 de invocar (entra automático sin tirar D20).;No canta ni pincha, pero tiene pulsera VIP desde las 4 de la tarde.
-NO;rrpp_instagram.png;RRPP DE INSTAGRAM;3;Influencer;D4;Cuando ataca al líder rival y hace daño, suma +2 de Cloud extra a tu Comandante.;Te mete en lista hasta la 1:30 y luego no te contesta al DM.
-NO;booker_sala.png;BOOKER DE SALA;7;Insider;D6;Gira esta carta: busca un Artista en tu mazo, enséñalo y ponlo en tu mano.;Te promete sold out y luego te paga con dos copas y un bocadillo.
-NO;estilista_piketoso.png;ESTILISTA PIKETOSO;5;Insider / Influencer;D6;Apoya a un Artista o Influencer: su dado no es destruido en caso de empate.;Te consigue gafas de archivo y pasamontañas a última hora antes del videoclip.
-NO;beef_viral.png;BEEF VIRAL;9;Influencer // Evento;-;Elige un personaje rival con coste 10 o menos: su dado baja a D4 hasta el final del turno.;A las 3 de la mañana alguien sacó capturas antiguas y se cayó el bolo.
-NO;abogado_sello.png;ABOGADO DE SELLO FANTASMA;8;Industria / Dinero;D6;Cuando una carta rival te vaya a quitar Cloud, reduce ese daño a la mitad (redondeado hacia abajo).;La letra pequeña dice que tus masters son suyos hasta 2099.
-NO;promotor_macrofestival.png;PROMOTOR DE MACROFESTIVAL;14;Industria / Dinero;D10;Al entrar, el rival debe pagar 3 de Cloud o girar dos de sus personajes.;Te pone en letra microscópica abajo del cartel y te pide que vendas 50 entradas.
-NO;segurata_puerta.png;SEGURATA DE PUERTA;5;Industria;D8;Bloqueador obligatorio: el rival debe derrotar esta carta antes de poder atacar a tu Comandante.;Con esas zapatillas aquí no entras, aunque seas el que canta.
-NO;clausula_exclusividad.png;CLÁUSULA DE EXCLUSIVIDAD;11;Dinero // Evento;-;El rival no puede invocar cartas de tipo Artista durante su próximo turno.;Si tocas en la sala de enfrente, aquí no vuelves a pisar.
-NO;productor_habitacion.png;PRODUCTOR DE HABITACIÓN;4;Artista / Insider;D4;Gira esta carta: la próxima carta Artista que intentes invocar reduce en 3 su coste D20.;Te hace un beat tipo Travis Scott en 10 minutos con los cascos rotos.
-NO;micro_autotune.png;MICRO CON AUTOTUNE PIRATA;5;Artista // Equipo;-;Equipa a un Artista: sube un nivel su dado de combate (ej. D4 a D6).;Da igual que desafines como una puerta, en el bolo suena a estadio.
-NO;sold_out_sala.png;SOLD OUT EN SALA PEQUEÑA;10;Artista / Social // Evento;-;Suma +2 de Cloud a tu Comandante por cada personaje Artista o Social en mesa.;Había 60 personas contando al portero y al camarero, pero el vídeo quedó épico.
-NO;feat_ultima_hora.png;FEAT DE ÚLTIMA HORA;12;Artista;D10;Al entrar, gira otro Artista aliado: este personaje puede atacar este mismo turno.;Graba su verso en el coche 15 minutos antes de subir el tema a Spotify.
-NO;freestyle_portal.png;FREESTYLE EN EL PORTAL;3;Artista / Social // Evento;-;Mira las 3 primeras cartas de tu mazo; quédate 1 en mano y pon el resto abajo.;Base de YouTube con marca de agua de Purchase Your Tracks Today.
-NO;fotografo_flash.png;FOTÓGRAFO DE FLASH CEGADOR;4;Insider / Influencer;D4;Al entrar, elige un personaje rival: queda girado y no actúa en su próximo turno.;Te deja ciego tres minutos con el flash pero te saca la portada del EP.
-NO;filtracion_telegram.png;FILTRACIÓN EN TELEGRAM;8;Insider // Evento;-;El rival enseña su mano; eliges una carta y se va al fondo de su mazo.;Alguien pasó el archivo WAV por un grupo de 400 personas antes del viernes.
-NO;cuenta_salseo.png;CUENTA SECUNDARIA DE SALSEO;6;Influencer;D6;Cuando un personaje rival te ataque, sacrifica esta carta para cancelar el ataque.;Sin foto de perfil, 12 seguidores y sabe todos los chismes del barrio.
-NO;acreditacion_all_access.png;ACREDITACIÓN ALL-ACCESS;7;Insider // Equipo;-;Equipa a un Insider o Influencer: puede atacar directo al líder rival ignorando bloqueadores.;Con esta pegatina en el pecho te cuelas hasta en el camerino del cabeza de cartel.
-NO;trend_tiktok.png;TREND DE BAILE EN TIKTOK;13;Influencer // Evento;-;Todos tus personajes Influencer y Social ganan +2 a sus dados este turno.;Una coreografía de 8 segundos te da más números que dos años en el estudio.
-NO;inversor_cripto.png;INVERSOR DE CRIPTO DUDOSO;9;Dinero;D6;Al inicio de tu turno tira D4: con 3-4 ganas +3 Cloud; con 1 pierdes 2 Cloud.;Quiere montar un festival pagando a los artistas con su propio token.
-NO;maletin_cache.png;MALETÍN DE CACHÉ EN NEGRO;10;Industria / Dinero // Equipo;-;Equipa a un personaje: cuando derrote a un rival en combate de dados, ganas +3 Cloud.;Sin factura, sin IVA y contado en billetes de 50 dentro del baño.
-NO;compra_bots.png;COMPRA DE BOTS DE SPOTIFY;7;Industria / Dinero // Evento;-;Gana +5 de Cloud al instante, pero no puedes ganar Cloud en tu próximo turno.;100.000 oyentes mensuales en Oslo y cero entradas vendidas en Granada.
-NO;jefe_seguridad.png;JEFE DE SEGURIDAD VIP;16;Industria;D12;Bloqueador obligatorio. Si empata en combate de dados, destruye al atacante y sobrevive.;Mide dos metros, lleva pinganillo y no sonríe desde 2014.
-NO;controladora_cabina.png;CONTROLADORA DE CABINA;6;Artista / Insider // Equipo;-;Equipa a un Artista o Insider: gana Vínculo Vital (su daño al líder rival suma ese Cloud a tu Comandante).;Tiene dos botones que no hacen nada, pero los toca con mucha intensidad.
-NO;manager_gira.png;MÁNAGER DE GIRA;5;Insider;D6;Al entrar, busca en tu mazo una carta con coste 12 o más, enséñala y ponla en tu mano.;Lleva tres baterías externas y el horario de los trenes tatuado en la frente.
-NO;beatmaker_sombra.png;BEATMAKER EN LA SOMBRA;4;Artista / Insider;D4;Gira esta carta: busca una carta de Equipo en tu mazo y ponla en tu mano.;Hace los mejores ritmos de España y cobra menos que el que barre la sala.
-NO;subgrave_18.png;SUBGRAVE DE 18 PULGADAS;7;Insider // Sonido;D10;Defensor (no puede atacar). Bloqueador obligatorio mientras esté enderezado.;Te hace vibrar los empastes desde la cola de la entrada.
-NO;masterizacion_ultima.png;MASTERIZACIÓN A ÚLTIMA HORA;6;Artista / Insider // Evento;-;Recupera de tu descarte a tu mano un Artista o Insider destruido este duelo.;Exportado en MP3 a las 23:58 y subido con portada hecha en el móvil.
-NO;b2b_cabina.png;BACK-TO-BACK EN CABINA;11;Artista / Insider // Evento;-;Elige dos aliados Artista o Insider: este turno ambos atacan usando el dado más alto de los dos.;Se van turnando el USB tema a tema hasta que amanece.
-NO;coleccionista_vinilos.png;COLECCIONISTA DE VINILOS RAROS;8;Artista / Insider;D6;Al entrar, mira las 5 primeras cartas de tu mazo; quédate hasta 2 Eventos en mano y baraja el resto.;Solo pincha ediciones japonesas de 1994 que nadie conoce.
-NO;corista_directo.png;CORISTA DE DIRECTO;4;Artista / Social;D6;Defensor. Vínculo Vital (si gana un combate defendiendo, ganas tanto Cloud como el dado del rival).;Solo grita eh y duro en el estribillo, pero levanta a toda la pista.
-NO;cazatalentos_barrio.png;CAZATALENTOS DEL BARRIO;5;Social;D4;Al entrar, busca en tu mazo un personaje Artista de coste 6 o menos y ponlo en tu mano.;Siempre dice que descubrió a tu artista favorito cuando tenía 200 visitas.
-NO;cantante_estribillos.png;CANTANTE DE ESTRIBILLOS;9;Artista / Social;D8;Vínculo Vital. Cada vez que ataque al líder rival y haga daño, tu Comandante gana ese mismo Cloud.;No sabe ni qué dice la letra, pero la tarareas tres semanas seguidas.
-NO;valla_antiavalanchas.png;VALLA ANTIAVALANCHAS;6;Social;D10;Defensor (no puede atacar). Si empata en combate, no es destruida.;Aguanta el pogo de 300 chavales sin moverse un centímetro.
-NO;chandal_terciopelo.png;CHÁNDAL DE TERCIOPELO VINTAGE;5;Artista / Social // Equipo;-;Equipa a un Artista o Social: gana Vínculo Vital y +1 al resultado de su dado.;Brilla más con el flash que una bola de discoteca.
-NO;after_parking.png;AFTER EN EL PARKING;8;Social // Evento;-;Endereza a todos tus personajes girados; este turno no pueden atacar, pero sí bloquear.;La sala cerró a las 6, pero la fiesta sigue con los maleteros abiertos.
-NO;mc_veterano.png;MC VETERANO DE LA ESCENA;14;Artista;D12;Vínculo Vital. Mientras esté en mesa, tus demás Artistas ganan +1 a sus tiradas de dado.;Lleva en esto desde que se grababa con un micro de ordenador y una media.
-NO;moderador_chat.png;MODERADOR DE CHAT EN DIRECTO;3;Insider / Influencer;D6;Defensor (no puede atacar). Cuando el rival juegue un Evento, paga 2 Cloud extra o se cancela.;Banea en 0,2 segundos a cualquiera que pregunte por el precio de la entrada.
-NO;paparazzi_noche.png;PAPARAZZI DE LA NOCHE;5;Influencer;D4;Al entrar, busca en tu mazo un personaje Influencer o Social y ponlo en tu mano.;Siempre pilla a los artistas saliendo del reservado con mala cara.
-NO;streamer_reacciones.png;STREAMER DE REACCIONES;8;Influencer;D8;Vínculo Vital. Cada vez que una carta rival sea cancelada o devuelta al mazo, ganas +2 Cloud.;Se hace dos horas de directo poniendo cara de sorpresa viendo videoclips ajenos.
-NO;filmmaker_videoclips.png;FILMMAKER DE VIDEOCLIPS;7;Insider / Influencer;D6;Gira esta carta: busca un Equipo en tu mazo y equípaselo gratis a un Artista aliado.;Graba con ojo de pez y te mete efectos de fuego aunque el tema sea triste.
-NO;camara_360.png;CÁMARA 360 EN GIMBAL;6;Insider / Influencer // Equipo;-;Equipa a un Influencer o Insider: gana Vínculo Vital y sube un nivel su dado.;Da vueltas alrededor del cantante hasta marear al que mira el móvil.
-NO;colab_creador.png;COLAB CON CREADOR TOP;12;Influencer // Evento;-;Busca en tu mazo cualquier personaje de coste 10 o menos e invócalo sin tirar D20.;Un vídeo juntos en el coche y al día siguiente tenéis el mismo público.
-NO;hackeo_cuenta.png;HACKEO DE CUENTA VERIFICADA;9;Insider // Evento;-;Toma el control de un personaje rival girado hasta el final del turno y enderézalo.;Cambiaron la foto de perfil por un mono y borraron todos los reels.
-NO;portero_lista.png;PORTERO DE LISTA VIP;4;Industria;D8;Defensor (no puede atacar). Los personajes rivales de coste 4 o menos no pueden atacar.;Mira la tablet tres veces aunque sepa perfectamente que no estás apuntado.
-NO;contable_paraiso.png;CONTABLE DE PARAÍSO FISCAL;6;Dinero;D4;Al entrar, busca en tu mazo una carta de Dinero o Industria y ponla en tu mano.;Convierte pérdidas de 10.000 euros en gastos de representación.
-NO;tiburon_derechos.png;TIBURÓN DE DERECHOS DE AUTOR;10;Industria / Dinero;D8;Vínculo Vital. Cada vez que el rival tire un D20 y falle una invocación, ganas +2 Cloud.;Te reclama el copyright hasta por silbar tu propia canción en la ducha.
-NO;puerta_blindada.png;PUERTA BLINDADA DE RESERVADO;9;Industria / Dinero;D12;Defensor (no puede atacar). Bloqueador obligatorio. Reduce en 1 el daño no-combate a tu líder.;Solo se abre si pides tres botellas con bengalas.
-NO;contrato_360.png;CONTRATO 360 LEONINO;8;Industria / Dinero // Equipo;-;Equipa a un personaje rival: su dado baja a D4 y cada vez que gire, ganas +2 Cloud.;Te adelantan 3.000 euros y se quedan hasta con lo que ganes vendiendo camisetas.
-NO;embargo_taquilla.png;EMBARGO DE TAQUILLA;11;Dinero // Evento;-;El rival pierde tanto Cloud como el número de personajes que tenga en mesa.;Llegó Hacienda antes del bis y se llevó hasta la caja de las monedas.
-NO;magnate_discografica.png;MAGNATE DE DISCOGRÁFICA;17;Industria / Dinero;D12;Vínculo Vital. Al entrar, puedes sacrificar un aliado para destruir cualquier personaje rival.;Compra tu sello independiente solo para meter tus discos en un cajón.
-NO;guardia_jurado.png;GUARDIA JURADO NOCTURNO;3;Industria;D6;Defensor (no puede atacar). Si es destruido en combate, ganas +2 Cloud.;Hace ronda con linterna y no le tiembla el pulso para llamar a la patrulla.
+es_comandante;nombre;tipo_clase;coste_o_cloud;dado_combate;texto_efecto;texto_gracioso;archivo_imagen
+SI;CANICAS;Comandante // Artista / Social;0;D12;Pasiva: Cada vez que juegas una carta de Artista o Social, tira 1D4 y suma ese Cloud.;"Del Albaicín al Cloud sin pasar por taquilla.";canicas.png
+SI;IKE;Comandante // Insider / Influencer;0;D12;Pasiva: Tus cartas de Insider e Influencer cuestan -2 al invocar y tiran dos veces al atacar al líder (elige la mayor).;"Si no sale en stories, no ha pasado.";sly.png
+SI;WALD-A;Comandante // Artista / Insider;0;D10;Activa (1 vez por turno): Gira un Artista o Insider enderezado para buscar un Equipo o Evento en tu mazo y añadirlo a tu mano.;"El beat entra antes de que el portero abra la puerta.";wald_a.png
+SI;EL MASÓN;Comandante // Industria / Dinero;0;D14;Activa (1 vez por turno): Paga 2 Cloud. El próximo D20 que tire el oponente sale 1 automáticamente.;"La banca siempre tiene llave maestra.";el_mason.png
+SI;KINITO;Comandante // Social / Fiesta;0;D10;Pasiva: Una vez por turno, cuando una carta va a tu descarte (por fallo o efecto), robas 1 carta o ganas +2 Cloud.;"El alma de la noche: si sale mal la jugada, se monta un after igual.";kinito.png
+NO;GATO CALLEJERO DEL REALEJO;Social;3;D6;Al entrar: Si no controlas más personajes, gana +1 a su dado este turno. Si es destruido por primera vez, vuelve girado con su dado base.;"Tiene siete vidas y seis de ellas son de resaca.";gato_callejero.png
+NO;CHAVAL DEL BLOQUE;Social;4;D6;Gana +2 a su dado mientras controles otro personaje Social o Artista.;"En la plaza manda el que lleva el altavoz más limpio.";chaval_bloque.png
+NO;EL LILLAS;Influencer;6;D8;No puede ser objetivo de ataques mientras controles a EL BULAS.;"Va de morado incluso cuando el foco es verde.";el_lillas.png
+NO;CAMELLO DE BEATS;Insider;5;D6;Girar: Reduce en 2 el coste de invocación de tu próxima carta este turno.;"Tengo tres carpetas de bases inéditas, tú verás.";camello_beats.png
+NO;ESPECTRO DEL BOTELLÓN;Social;7;D8;Cuando esta carta es destruida, el oponente pierde 1 Cloud.;"Aparece a las cuatro de la mañana con una bolsa de hielo.";espectro_botellon.png
+NO;PALOMA DEL PARQUE;Social;2;D4;Cuesta -1 al invocar si ya controlas un personaje Social.;"No respeta ni la hora ni el cubata.";paloma_parque.png
+NO;GITANA DE LA SUERTE;Insider;6;D6;Girar: Roba 1 carta y luego descarta 1 carta de tu mano.;"Te lee el futuro en el fondo del vaso.";gitana_suerte.png
+NO;CANTAOR DE FUEGO;Artista;8;D10;Girar: Otro personaje aliado gana +2 a su dado hasta el final del turno.;"Un quejío y tiemblan los subwoofers.";cantaor_fuego.png
+NO;CARTERISTA DE LA COLA;Insider;4;D6;Al entrar: Roba 1 carta.;"Te pide fuego y te quita el sitio en la fila.";carterista_cola.png
+NO;CHATARRERO DE EQUIPOS;Industria;7;D8;Al entrar: Recupera 1 carta de tu descarte a tu mano.;"Donde otros ven cables rotos, él ve un sintetizador.";chatarrero_equipos.png
+NO;VIGÍA DE LA AZOTEA;Insider;5;D6;Girar: Reduce en un nivel el dado de un personaje rival hasta el final del turno.;"Ve venir la local antes de que enciendan las luces.";vigia_azotea.png
+NO;GÁRGOLA DEL GRAFFITI;Social;8;D10;Defensor. Bloqueador obligatorio si está enderezada.;"Lleva siglos vigilando la persiana.";gargola_graffiti.png
+NO;EL BULAS;Industria;9;D10;Gana +2 a su dado mientras controles a EL LILLAS. Bloqueador obligatorio.;"Promete el cielo y te cobra el parking.";el_bulas.png
+NO;BÚNKER DEL RESERVADO;Industria;11;D12;Mientras esté en juego, el Cloud de su controlador no puede reducirse.;"Aquí dentro no entra ni la señal del móvil.";bunker_reservado.png
+NO;EL CONSEGUIDOR;Dinero;10;D8;Al entrar: Puedes pagar 4 Cloud para buscar cualquier carta en tu mazo y ponerla en tu mano.;"Si no existe, te lo fabrica antes del amanecer.";el_conseguidor.png
+NO;TARASCA DEL POLÍGONO;Artista;12;D12;Al entrar: Toma el control de un personaje rival de coste 8 o menor hasta el final del turno (entra enderezado).;"Desfila por el polígono escupiendo graves.";tarasca_poligono.png
+NO;ORÁCULO DEL SACROMONTE;Insider;11;D10;Al entrar: Roba tantas cartas como personajes tengas en juego.;"Lo vio venir antes de que subieran el vídeo.";oraculo_sacromonte.png
+NO;REY DEL VERTEDERO;Industria;14;D14;Defensor. Si destruye a un atacante, su controlador gana 2 Cloud.;"Coronado entre amplificadores reventados.";rey_vertedero.png
+NO;CALADA DE LA SUERTE;Evento;3;-;Tu próxima tirada de dado este turno obtiene +2.;"A veces el humo aclara la jugada.";calada_suerte.png
+NO;CHANCHULLO RÁPIDO;Evento;4;-;La próxima carta que invoques este turno cuesta -4.;"Hecho a mano, cerrado con un apretón.";chanchullo_rapido.png
+NO;REDADA SORPRESA;Evento;6;-;Gira un personaje rival y evita que se enderece en su próximo turno.;"Se apagaron las luces y nadie conocía a nadie.";redada_sorpresa.png
+NO;LLUVIA DE ADOQUINES;Evento;7;-;Tira 1D12: si sacas 6 o más, destruye un personaje rival; si no, inflige 3 de daño al Cloud rival.;"El pavimento siempre tiene algo que decir.";lluvia_adoquines.png
+NO;ESTADO DE GRACIA;Evento;5;-;Elige un personaje aliado: este turno tira dos veces al atacar y usa el resultado mayor.;"Cuando el compás te lleva solo.";estado_gracia.png
+NO;PROCESIÓN DE LAS ÁNIMAS;Evento;8;-;Baraja hasta 5 cartas de tu descarte en tu mazo y roba 1 carta.;"Pasan en silencio y se llevan el ritmo.";procesion_animas.png
+NO;TOQUE DE QUEDA;Evento;9;-;Durante el próximo turno del oponente, solo puede intentar 1 invocación.;"A medianoche se cierra el telón.";toque_queda.png
+NO;ESTAMPITA DE LA ABUELA;Equipo;3;-;Equipar a cualquier personaje: La próxima vez que vaya a ser destruido, se salva en su lugar.;"Más protección que cualquier firewall.";estampita_abuela.png
+NO;LA GRANADA NEGRA;Equipo;5;-;Equipar a cualquier personaje: Gana +2 a su dado. Al final de tu turno, pierdes 1 Cloud.;"Pesa un quintal y explota si te duermes.";la_granada_negra.png
+NO;MOTO TRUCADA;Equipo;4;-;Equipar a cualquier personaje: Se endereza de inmediato y gana +1 a su dado este turno.;"Dos tiempos, escape libre y cero frenos.";moto_trucada.png
+NO;CADENÓN DE ORO FALSO;Equipo;4;-;Equipar a cualquier personaje: Gana +1 a su dado. Cuando destruya a un rival, roba 1 carta.;"Brilla más de lejos que de cerca, pero brilla.";cadenon_oro_falso.png
+NO;EL MICRO DEL PATRÓN;Equipo;12;-;Equipar a un Artista: Su dado pasa a ser D20 y obtiene Vínculo Vital (cuando haga daño al Cloud rival, ganas esa misma cantidad de Cloud).;"Lo agarras una vez y la sala entera calla.";el_micro_patron.png
+NO;MC DE BARRIO;Artista;3;D6;Al entrar: Si controlas otro Artista, gana +1 a su dado este turno.;"Dieciséis compases en el banco del parque.";chaval_bloque.png
+NO;BEATMAKER DE HABITACIÓN;Artista;4;D6;Girar: Reduce en 2 el coste de tu próxima carta de Artista este turno.;"El colchón hace de trampa de graves.";productor_habitacion.png
+NO;TÉCNICO DE SONIDO;Insider;5;D6;Girar: Sube permanentemente en un nivel el dado de un Artista aliado.;"Un toque al ecualizador y suena a disco de oro.";tecnico_bolo.png
+NO;DJ DE GARITO;Artista;6;D8;Girar: Tira 1D4; si sacas 4, todos tus Artistas ganan +1 a su dado este turno.;"Empalma temas sin que notes el corte.";dj_livetiktok.png
+NO;PROMOTOR DE NOCHE;Insider;6;D8;Al entrar: Busca una carta de coste 6 o menor en tu mazo, muéstrala y añádela a tu mano.;"Tiene el teléfono de todos los que abren puerta.";promotor_macrofestival.png
+NO;RAPERO DE PARQUE;Artista;4;D6;Al entrar: Si controlas otro Artista, ganas 1 Cloud.;"Rima a capela mientras pasa el tren.";rapero_parque.png
+NO;PRODUCTOR DE SÓTANO;Artista;8;D10;Al entrar: Tu próxima carta de Artista cuesta -3 este turno.;"La humedad del sótano le da carácter al bombo.";productor_habitacion.png
+NO;BOOKER DE SALA;Insider;7;D8;Girar: Busca una carta de Artista en tu mazo y ponla en tu mano.;"Cierra fechas antes de que salga el cartel.";booker_sala.png
+NO;VOCALISTA DE CORO;Artista;5;D6;Cuando esta carta ataca, otro Artista aliado gana +1 a su dado este turno.;"La segunda voz que levanta el estribillo.";cantante_estribillos.png
+NO;INGENIERO DE MEZCLA;Insider;8;D8;Al entrar: Endereza un personaje aliado girado.;"Limpia el barro y deja pegando el kick.";tecnico_bolo.png
+NO;ARTISTA DE CULTO;Artista;10;D10;Vínculo Vital: Cuando inflija daño al Cloud rival, ganas esa misma cantidad de Cloud.;"Pocos lo escuchan, pero todos lo citan.";canicas.png
+NO;HEADLINER DE FESTIVAL;Artista;13;D12;Al entrar: Gana 3 Cloud por cada otro Artista que controles.;"Cuando sale él, se vacían las otras barras.";promotor_macrofestival.png
+NO;FREESTYLE EN EL PORTAL;Evento;3;-;Mira las 3 primeras cartas de tu mazo, pon 1 en tu mano y el resto al fondo.;"Rimas improvisadas con eco de escalera.";freestyle_portal.png
+NO;B2B EN CABINA;Evento;5;-;Dos personajes aliados distintos ganan +2 a su dado este turno.;"Uno pone el tema, el otro lo revienta.";b2b_cabina.png
+NO;SOLO DE SINTE;Evento;4;-;Un personaje aliado obtiene +3 a su dado este turno pero no puede atacar al líder rival.;"Un arpegio afilado que corta la pista.";solo_de_sinte.png
+NO;EN VIVO EN RADIO;Evento;6;-;Gana 2 Cloud por cada carta de Artista o Insider que tengas en juego.;"En directo y sin red.";cuenta_salseo.png
+NO;FEAT DE ÚLTIMA HORA;Evento;5;-;Gira un Artista enderezado para que otro Artista pueda atacar este turno aunque haya entrado hoy.;"Entró al estudio a las dos y el tema salió a las cinco.";feat_ultima_hora.png
+NO;DROP EN EL CLIMAX;Evento;7;-;Todos los personajes aliados ganan +2 a su dado este turno.;"Cinco segundos de silencio y explota todo.";lluvia_adoquines.png
+NO;SESIÓN ACÚSTICA;Evento;4;-;Recupera 1 carta de Evento o Equipo de tu descarte a tu mano.;"Sin bases ni luces, solo letra y verdad.";estado_gracia.png
+NO;GIRA NACIONAL;Evento;9;-;Busca hasta 2 cartas de Artista en tu mazo y añádelas a tu mano; luego baraja tu mazo.;"Trece ciudades, una furgoneta y mil historias.";promotor_macrofestival.png
+NO;MICRO CON AUTOTUNE PIRATA;Equipo;3;-;Equipar a un Artista: Sube en un nivel su dado de forma permanente.;"Afinación espacial con licencia dudosa.";micro_autotune.png
+NO;AURICULARES DE CABINA;Equipo;4;-;Equipar a cualquier personaje: Si es destruido en combate, robas 1 carta.;"Aíslan del ruido y concentran el golpe.";camara_360.png
+NO;CONTROLADORA DE CABINA;Artista;6;D8;Girar: Gira un personaje rival; si ya estaba girado, gana 2 Cloud.;"Con dos jogwheels gobierna la pista entera.";controladora_cabina.png
+NO;MÁNAGER DE GIRA;Insider;8;D8;Al entrar: Busca una carta de coste 12 o mayor en tu mazo y ponla en tu mano.;"Calcula kilómetros, cachés y margen de error.";manager_gira.png
+NO;BEATMAKER EN LA SOMBRA;Artista;7;D8;Girar: Busca una carta de Equipo en tu mazo y añádela a tu mano.;"Nadie sabe su cara, todos bailan su caja.";beatmaker_sombra.png
+NO;SUBGRAVE DE 18 PULGADAS;Equipo;6;-;Equipar a un Artista o Insider: Gana +2 a su dado al atacar al Cloud rival.;"Se siente en el pecho antes que en el oído.";subgrave_18.png
+NO;MASTERIZACIÓN A ÚLTIMA HORA;Evento;5;-;Recupera 1 carta de Artista o Insider de tu descarte a tu mano.;"A diez minutos de entregar el máster.";masterizacion_ultima.png
+NO;BACKTOBACK EN CABINA;Evento;6;-;Elige un Artista aliado: este turno puede atacar a dos objetivos distintos si está enderezado.;"Relevo constante sin soltar el vinilo.";b2b_cabina.png
+NO;COLECCIONISTA DE VINILOS RAROS;Insider;7;D8;Al entrar: Mira las 5 primeras cartas de tu mazo; puedes poner hasta 2 cartas de Evento en tu mano y baraja el resto.;"Busca ediciones prensadas en tiradas de cien copias.";coleccionista_vinilos.png
+NO;CORISTA DE DIRECTO;Artista;4;D6;Cuando otro Artista aliado ataque, este personaje puede girar para darle +2 a su dado.;"Sostiene el gancho mientras el frente aprieta.";corista_directo.png
+NO;CAZATALENTOS DEL BARRIO;Insider;5;D6;Al entrar: Busca una carta de Artista de coste 6 o menor en tu mazo y añádela a tu mano.;"Lo escuchó en una esquina antes de que tuviera tema.";cazatalentos_barrio.png
+NO;CANTANTE DE ESTRIBILLOS;Artista;6;D8;Al entrar: Gana 2 Cloud si controlas al menos otro personaje.;"El estribillo que se queda pegado toda la semana.";cantante_estribillos.png
+NO;VALLA ANTIAVALANCHAS;Industria;5;D6;Defensor. Reduce en 1 el daño que recibe su controlador de ataques.;"Contiene el empujón de las primeras filas.";valla_antiavalanchas.png
+NO;CHÁNDAL DE TERCIOPELO VINTAGE;Equipo;3;-;Equipar a cualquier personaje: Gana +1 a su dado y no puede ser girado por efectos rivales.;"Comodidad de lujo con solera de mercadillo.";chandal_terciopelo.png
+NO;AFTER EN EL PARKING;Evento;6;-;Endereza todos tus personajes este turno (no pueden atacar al líder rival este turno).;"Cuando cierran el local, empieza la segunda parte.";after_parking.png
+NO;MC VETERANO DE LA ESCENA;Artista;9;D10;Al entrar: Si tienes 3 o más cartas en tu descarte, gana +2 a su dado este turno.;"Ha visto caer modas y seguir en pie los clásicos.";mc_veterano.png
+NO;MODERADOR DE CHAT EN DIRECTO;Social;4;D6;Al entrar: Evita que el oponente gane Cloud por efectos hasta tu próximo turno.;"Baneo rápido y orden en la sala.";moderador_chat.png
+NO;PAPARAZZI DE LA NOCHE;Influencer;5;D6;Al entrar: Busca una carta de Influencer o Social en tu mazo y ponla en tu mano.;"Siempre con el flash listo a la salida.";paparazzi_noche.png
+NO;STREAMER DE REACCIONES;Influencer;7;D8;Cuando un personaje aliado gane un bono de dado, este personaje gana +1 a su dado este turno.;"Pausa el vídeo, grita y sube la audiencia.";streamer_reacciones.png
+NO;FILMMAKER DE VIDEOCLIPS;Insider;8;D8;Girar: Busca una carta de Equipo en tu mazo y equípala gratis a un Artista aliado.;"Plano secuencia, gran angular y noche cerrada.";filmmaker_videoclips.png
+NO;CÁMARA 360 EN GIMBAL;Equipo;5;-;Equipar a cualquier personaje: Sube en un nivel su dado mientras esté equipado.;"Gira alrededor de la acción sin perder el foco.";camara_360.png
+NO;COLAB CON CREADOR TOP;Evento;8;-;Busca un personaje de coste 10 o menor en tu mazo e invócalo directamente (tira D20 normal).;"El cruce que dispara las visitas en horas.";colab_creador.png
+NO;HACKEO DE CUENTA VERIFICADA;Evento;7;-;Toma el control de un personaje rival girado hasta el final de este turno (queda enderezado).;"Contraseña cambiada antes de que reaccione.";hackeo_cuenta.png
+NO;FILTRACIÓN EN TELEGRAM;Evento;5;-;Mira la mano del oponente y envía 1 carta de su mano al fondo de su mazo.;"Un reenvío a tiempo cambia toda la estrategia.";filtracion_telegram.png
+NO;BEEF VIRAL;Evento;6;-;Elige un personaje rival de coste 10 o menor: su dado pasa a ser D4 hasta el final del turno.;"La tiradera incendia la timeline en minutos.";beef_viral.png
+NO;TREND DE BAILE EN TIKTOK;Evento;4;-;Tus personajes de Influencer y Social ganan +2 a su dado este turno.;"Todos repiten el mismo paso en bucle.";trend_tiktok.png
+NO;ACREDITACIÓN ALL-ACCESS;Equipo;4;-;Equipar a cualquier personaje: Al atacar, ignora bloqueadores obligatorios rivales.;"Pasa por todas las zonas sin que le paren.";acreditacion_all_access.png
+NO;MALETÍN DE CACHÉ EN NEGRO;Equipo;6;-;Equipar a cualquier personaje: Cada vez que destruya a un personaje rival, ganas 3 Cloud.;"Cierre limpio y maletín bien asegurado.";maletin_cache.png
+NO;PORTERO DE LISTA VIP;Industria;7;D10;Defensor. Bloqueador obligatorio si está enderezado.;"Si no estás apuntado, hoy toca mirar desde fuera.";portero_lista.png
+NO;CONTABLE DE PARAÍSO FISCAL;Dinero;8;D8;Al entrar: Busca una carta de Dinero o Industria en tu mazo y ponla en tu mano.;"Cuadra los números antes de que pregunten.";contable_paraiso.png
+NO;TIBURÓN DE DERECHOS DE AUTOR;Industria;9;D10;Cada vez que el oponente falle una tirada de invocación, ganas 2 Cloud.;"Reclama el porcentaje hasta del último eco.";tiburon_derechos.png
+NO;PUERTA BLINDADA DE RESERVADO;Industria;10;D10;Defensor. Reduce en 1 el daño que recibe su controlador por efectos o ataques.;"Acero macizo detrás de la cortina.";puerta_blindada.png
+NO;CONTRATO 360 LEONINO;Equipo;5;-;Equipar a un personaje rival: Su dado pasa a ser D4 y cada vez que gire, su controlador gana 2 Cloud.;"Firma aquí y cede hasta el eco de tu voz.";contrato_360.png
+NO;EMBARGO DE TAQUILLA;Evento;7;-;El oponente pierde 1 Cloud por cada personaje que tenga en juego (máximo 4).;"Precintada la taquilla antes de abrir puertas.";embargo_taquilla.png
+NO;MAGNATE DE DISCOGRÁFICA;Dinero;13;D12;Al entrar: Si tienes 25 o más Cloud, gana 5 Cloud adicionales.;"El despacho más alto domina todo el horizonte.";magnate_discografica.png
+NO;GUARDIA JURADO NOCTURNO;Industria;6;D8;Cuando esta carta sea destruida, ganas 2 Cloud.;"Ronda perimetral hasta que amanezca.";guardia_jurado.png
+NO;REPARTIDOR DE COPAS;Social / Fiesta;4;D6;Al entrar: Si controlas otro Social o Fiesta, ganas +3 Cloud. Girar: Descarta 1 carta de tu mano para enderezar un aliado.;"Barra libre en el VIP aunque no quede hielo.";repartidor_de_copas.png
+NO;DJ DE AFTER CLANDESTINO;Artista / Fiesta;7;D8;Al entrar: Puedes descartar hasta 2 cartas; por cada una, sube un nivel el dado de un aliado este turno.;"Pincha hasta que sale el sol por el polígono.";dj_de_after_clandestino.png
+NO;RELACIONES DE PUERTA;Insider / Fiesta;9;D10;Defensor. Bloqueador obligatorio. Cuando bloquea y sobrevive, el atacante rival queda congelado 1 turno.;"Si no estás en lista, ni lo intentes.";relaciones_de_puerta.png
+NO;BOTELLA CON BENGALA;Equipo / Fiesta;6;-;Equipar a Social o Fiesta: Gana +2 al dado y Vínculo Vital. Al atacar al líder, ambos jugadores roban 1 carta.;"Llega a la mesa con chispas y todo el mundo graba.";botella_con_bengala.png
+NO;RESACA MONUMENTAL;Evento / Fiesta;8;-;Descarta tu mano (mín. 2 cartas): Inflige 2 de daño al líder rival por cada carta descartada y roba 2 cartas.;"Lo de anoche fue histórico, lo de hoy es supervivencia.";resaca_monumental.png
